@@ -4,10 +4,13 @@ import { z } from 'zod';
 // the server only keeps what organisers enter, so shapes are bounded rather than checked against the roster.
 const matchId = z.string().regex(/^[A-Z0-9-]{1,20}$/, 'Unknown match');
 const player = z.string().trim().min(1).max(120);
-const score = z.number().int().min(0).max(999);
+const score = z.number().int().min(0).max(9999);
 const bounded = <T extends z.ZodTypeAny>(value:T, max:number) => z.record(player, value).refine(r => Object.keys(r).length <= max, `At most ${max} entries`);
 const ffaResult = z.object({pl:bounded(z.number().int().min(0).max(16), 16).default({}), k:bounded(score, 16).default({})}).strict();
-const t2Result = z.object({s:z.tuple([score.nullable(), score.nullable()])}).strict();
+const pair = z.tuple([score.nullable(), score.nullable()]);
+// s is each team's score. The 2v2 Grand Final is two 15-minute halves with a side switch: h holds each half's
+// scores (s is then their sum), and d is the team that won the sudden-death decider when the totals are level.
+const t2Result = z.object({s:pair, h:z.tuple([pair, pair]).optional(), d:z.union([z.literal(0), z.literal(1)]).optional()}).strict();
 const forfeit = z.object({ff:z.union([z.literal(0), z.literal(1)])}).strict();
 export const codResultSchema = z.union([forfeit, t2Result, ffaResult]);
 const finalists = z.array(player).min(1).max(16);

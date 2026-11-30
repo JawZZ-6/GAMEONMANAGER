@@ -362,6 +362,18 @@ a.stat:hover .sgo,a.stat:focus-visible .sgo{opacity:1;transform:translateX(3px)}
 .gfb-foot > span{display:inline-flex;align-items:center;gap:7px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .gfb-foot svg{width:15px;height:15px}
 .gfb-foot .warn{color:var(--warn)}
+.gfb-foot .live{color:#fff;font-weight:700}
+.gfb-foot .gold{color:var(--gold);font-weight:700}
+/* The 2v2 Grand Final: a box for each half, the total beside them, and the halves under a viewer's total. */
+.gfb-sc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gfb-score.sm{font-size:24px}
+.gfb-hs{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hins{display:flex;gap:6px}
+.hins .kin{flex-direction:column;gap:3px;font-size:9.5px;letter-spacing:.06em}
+.hins .kin input{width:68px;height:40px;font-size:17px}
+.decp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;font-size:13px;font-weight:600;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.decp svg{width:16px;height:16px}
+.decp .btn:not(.trk){color:var(--fg)}
 .lgdone{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;width:100%;padding:12px 16px;margin-bottom:16px;border-radius:16px;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
 .lgdone:hover{border-color:color-mix(in srgb,var(--c-pc) 45%,transparent)}
 .lgdone:focus-visible{outline:2px solid var(--c-pc);outline-offset:2px}
@@ -1153,8 +1165,31 @@ function t2Res(id){
   const r = S.r[id];
   if (!r) return null;
   if (r.ff === 0 || r.ff === 1) return {w:1 - r.ff, ff:true};
-  if (r.s && num(r.s[0]) && num(r.s[1])){ const a = +r.s[0], b = +r.s[1]; return {w:a > b ? 0 : b > a ? 1 : -1, a, b}; }
+  if (r.s && num(r.s[0]) && num(r.s[1])){
+    const a = +r.s[0], b = +r.s[1];
+    if (a === b && (r.d === 0 || r.d === 1)) return {w:r.d, a, b, dec:true};
+    return {w:a > b ? 0 : b > a ? 1 : -1, a, b};
+  }
   return null;
+}
+// The 2v2 Grand Final is one match of two 15-minute halves, with the teams switching sides at half-time.
+// Organisers enter each half; h is [[1st half A, B], [2nd half A, B]] and the score is the sum once both are in.
+function halves(id){
+  const r = S.r[id] || {}, h = r.h || [[null, null], [null, null]];
+  const got = j => num(h[j][0]) && num(h[j][1]);
+  const tot = i => (num(h[0][i]) ? +h[0][i] : 0) + (num(h[1][i]) ? +h[1][i] : 0);
+  return {h, any:h.some(q => q.some(num)), ht:got(0) && !h[1].some(num), full:got(0) && got(1), tot:[tot(0), tot(1)]};
+}
+const HALF_MAX = 4999; // so the total stays within the server's 9999 cap
+function halfIns(id, i, team, dis){
+  const h = halves(id).h;
+  return `<span class="hins">${[0, 1].map(j => `<label class="kin"><span aria-hidden="true">${j ? '2nd half' : '1st half'}</span><input id="h-${id}-${j}-${i}" type="number" inputmode="numeric" min="0" max="${HALF_MAX}" placeholder="–" value="${num(h[j][i]) ? +h[j][i] : ''}" data-h="${id}" data-half="${j}" data-i="${i}" aria-label="${j ? 'Second' : 'First'} half score for ${esc(team)}" ${dis ? 'disabled' : ''}></label>`).join('')}</span>`;
+}
+// When a final's totals are level, organisers pick the team that won the sudden-death decider.
+function decPick(id, E){
+  const x = t2Res(id), r = S.r[id] || {};
+  if (!EDIT || !x || x.ff || !(x.w === -1 || x.dec)) return '';
+  return `<div class="decp" role="group" aria-label="Sudden-death decider">${ic('zap')}<span>Level at ${x.a}–${x.b}. Decider won by</span>${[0, 1].map(i => `<button class="btn ${r.d === i ? 'trk' : ''}" data-act="dec" data-id="${id}" data-w="${i}" aria-pressed="${r.d === i}">${esc(tShort(E[i]))}</button>`).join('')}</div>`;
 }
 const done = id => isLobby(id) ? ffaDone(id) : !!t2Res(id);
 // Events whose league scores are final: read-only for organisers too. Their Grand Final stays open.
@@ -1300,6 +1335,11 @@ function status(id){
   const m = MI[id];
   if (m.final && m.ev === 'ch') return champion('ch') || done(id) ? {k:'done', t:'Done', i:'check'} : {k:'', t:GN.duel};
   if (m.final && m.game && !champion(m.ev) && done(id)) return {k:'done', t:'Done', i:'check'};
+  if (m.final && m.ev === 't2' && !champion('t2')){
+    const x = t2Res(id), q = halves(id);
+    if (x && x.w === -1) return {k:'warn', t:'Decider', i:'zap'};
+    if (!x && q.any) return {k:'live', t:q.ht ? 'Half-time' : 'Live'};
+  }
   if (m.final) return champion(m.ev) ? {k:'gold', t:'Crowned', i:'crown'} : {k:'', t:'Game Night'};
   if (done(id)) return {k:'done', t:'Done', i:'check'};
   const now = NOW(), w = m.w;
@@ -1333,6 +1373,7 @@ function resText(id){
   const x = t2Res(id); if (!x) return '';
   const wins = x.w >= 0 && !E[x.w].includes(' & ') ? 'wins' : 'win';
   if (x.ff) return `${tShort(E[x.w])} ${wins} by forfeit`;
+  if (x.dec) return `${tShort(E[x.w])} ${wins} ${x.a}–${x.b} on the decider`;
   if (x.w === -1) return `Draw ${x.a}–${x.b}`;
   return `${tShort(E[x.w])} ${wins} ${Math.max(x.a, x.b)}–${Math.min(x.a, x.b)}`;
 }
@@ -1348,7 +1389,7 @@ function myRes(m, n){
   if (!x) return `With ${first(t.split(' & ').find(y => y !== n))} vs ${tShort(opp)}`;
   if (x.ff) return `${x.w === i ? 'Won by forfeit' : 'Forfeited'} vs ${tShort(opp)}`;
   const me = i ? x.b : x.a, them = i ? x.a : x.b;
-  return `${x.w === -1 ? 'Drew' : x.w === i ? 'Won' : 'Lost'} ${me}–${them} vs ${tShort(opp)}`;
+  return `${x.w === -1 ? 'Drew' : x.w === i ? 'Won' : 'Lost'} ${me}–${them}${x.dec ? ' on the decider' : ''} vs ${tShort(opp)}`;
 }
 
 /* ---------------- Helpers ---------------- */
@@ -1519,7 +1560,9 @@ function rowsT2(id, E, lock){
   const row = i => {
     const t = E[i], st = x ? (x.w === -1 ? 'draw' : x.w === i ? 'win' : 'lose') : '';
     const sub = x && x.ff ? (x.w === i ? 'Wins by forfeit' : 'Forfeited') : x ? (x.w === -1 ? 'Draw' : x.w === i ? 'Winner' : 'Lost') : fin ? seed(i) : rankTxt(MI[id].ev, t);
-    return `<div class="sc-r ${st} ${trackHit(t) ? 'tracked' : ''}" title="${esc(t)}">${avs(t)}<span class="nm"><b>${esc(tShort(t))}</b><small>${esc(sub)}</small></span><label class="kin big"><span class="sr">Score for ${esc(t)}</span><input id="s-${id}-${i}" type="number" inputmode="numeric" min="0" max="999" placeholder="–" value="${num(s[i]) ? +s[i] : ''}" data-s="${id}" data-i="${i}" ${lock || (x && x.ff) ? 'disabled' : ''}></label></div>`;
+    const box = id === EV.t2.fid ? halfIns(id, i, t, lock || (x && x.ff))
+      : `<label class="kin big"><span class="sr">Score for ${esc(t)}</span><input id="s-${id}-${i}" type="number" inputmode="numeric" min="0" max="999" placeholder="–" value="${num(s[i]) ? +s[i] : ''}" data-s="${id}" data-i="${i}" ${lock || (x && x.ff) ? 'disabled' : ''}></label>`;
+    return `<div class="sc-r ${st} ${trackHit(t) ? 'tracked' : ''}" title="${esc(t)}">${avs(t)}<span class="nm"><b>${esc(tShort(t))}</b><small>${esc(sub)}</small></span>${box}</div>`;
   };
   return `<div class="sc">${row(0)}<div class="vs">VS</div>${row(1)}</div>`;
 }
@@ -1548,7 +1591,7 @@ function finalCard(ev){
   const chLeft = ev === 'ffa' && CHON && !DUEL() ? table('ch').total - table('ch').done : 0;
   const last = DUEL() ? 'the winner of The Showdown' : 'the Challenger #1';
   let note;
-  if (!lock && x && x.w === -1) note = {w:1, i:'zap', t:`A ${what} cannot end level. Play a decider and update the score.`};
+  if (!lock && x && x.w === -1) note = {w:1, i:'zap', t:ev === 't2' ? `The totals are level. Play a sudden-death decider: the first team to get a kill wins.${EDIT ? ' Then pick the winner below.' : ''}` : `A ${what} cannot end level. Play a decider and update the score.`};
   else if (F.locked) note = {i:'lock', t:`${who} locked in by ${EDIT ? 'you' : 'the organisers'}. League results no longer change this line-up.`};
   else if (pin && !T.done) note = {i:'info', t:`FFA leaderboard #${RR.ffaAdv} and #${RR.ffaAdv + 1} and the Challenger #1 and #2 play two free-for-all games on ${GN.duelL} in the Paradise Room, before the Grand Final. The winner takes the last Grand Final seat.`};
   else if (!T.done) note = {i:'info', t:CHON && ev === 'ffa' ? `The top ${n - 1} qualify, and the last seat goes to ${last}. These slots fill in as results come in.` : `The top ${n} ${unit} qualify. These slots fill in as results come in.`};
@@ -1568,6 +1611,7 @@ function finalCard(ev){
     <div class="mt">${pill(status(gid))}${lock && E.length ? ' <span class="pill">Provisional</span>' : ''}<span class="acts">${acts(gid, lock || !EDIT)}</span></div>
     ${ev === 'ffa' || pin ? rowsFFA(gid, E, lock || !EDIT) : rowsT2(gid, E, lock || !EDIT)}
     ${i ? '' : `<div class="lnote ${note.w ? 'warn' : ''}">${ic(note.i)}<span>${note.t}</span></div>
+    ${ev === 't2' && !lock ? decPick(gid, E) : ''}
     ${btn ? `<div class="lact">${btn}</div>` : ''}`}
   </article>`;
   return ev === 'ffa' ? FG.map(one).join('') : pin ? SDG.map(one).join('') : one(id, 0);
@@ -2016,11 +2060,11 @@ function viewFinals(){
   };
   const t2Tile = () => {
     const F = finalists('t2'), x = t2Res(EV.t2.fid), ch = champion('t2');
-    const sc = i => !x ? undefined : x.ff ? (x.w === i ? 'W' : 'FF') : i ? x.b : x.a;
+    const q = halves(EV.t2.fid), sc = i => !x ? (q.any ? q.tot[i] : undefined) : x.ff ? (x.w === i ? 'W' : 'FF') : i ? x.b : x.a;
     const xs = [0, 1].map(i => { const n = F.names[i]; return {n, team:true, lab:n ? tShort(n) : 'To be decided', pts:sc(i), unit:''}; });
-    return tile('t2', '#/2v2', EV.t2.cc, EV.t2.icon, '2v2 Grand Final', 'The top two teams from the league table play one final for the title.', rows(xs),
+    return tile('t2', '#/2v2', EV.t2.cc, EV.t2.icon, '2v2 Grand Final', 'The top two teams from the league table play one final: two 15-minute halves, switching sides at half-time.', rows(xs),
       `<span>${ic('cal')}${GN.final} · ${GN.night}</span><span>${ic('pin')}Game Night</span>`,
-      ch ? crown('Champions: ', tShort(ch)) : stat('clock', x ? 'Draw: replay to decide' : 'Not started'));
+      ch ? crown('Champions: ', tShort(ch)) : stat('clock', x ? 'Level: sudden-death decider' : q.any ? (q.ht ? 'Half-time' : 'In play') : 'Not started'));
   };
   const cocTile = () => {
     const a = champion('t2'), b = champion('c2'), z = cocTable(), ch = champion('coc');
@@ -2191,7 +2235,7 @@ function viewCh2(){
 // the final's artwork, and organisers type the final scores right on it. It is the final's card, so the
 // sidebar no longer repeats it.
 function gfBanner(F, open){
-  const id = EV.t2.fid, E = F.names, T = table('t2'), x = t2Res(id), ch = champion('t2'), s = (S.r[id] || {}).s || [];
+  const id = EV.t2.fid, E = F.names, T = table('t2'), x = t2Res(id), ch = champion('t2'), q = halves(id);
   const rec = n => { const i = T.rows.findIndex(t => t.n === n), o = T.rows[i]; return o ? `#${i + 1} seed · ${o.w}–${o.l}${o.d ? ` (${plural(o.d, 'draw')})` : ''} · ${sgn(o.sf - o.sa)}` : ''; };
   // Their league game, if they met (in a round robin they always do).
   const g = IDS.t2.map(i => ({i, m:MI[i], x:t2Res(i)})).find(g => g.x && E.every(n => g.m.p.includes(n)));
@@ -2200,8 +2244,11 @@ function gfBanner(F, open){
     : `League meeting: ${tShort(g.m.p[g.x.w])} won ${Math.max(g.x.a, g.x.b)}–${Math.min(g.x.a, g.x.b)} (${g.i})`;
   const side = i => {
     const n = E[i], st = x ? (x.w === -1 ? 'draw' : x.w === i ? 'win' : 'lose') : '';
-    const sc = EDIT ? `<label class="kin big"><span class="sr">Score for ${esc(n)}</span><input id="s-${id}-${i}" type="number" inputmode="numeric" min="0" max="999" placeholder="–" value="${num(s[i]) ? +s[i] : ''}" data-s="${id}" data-i="${i}" ${x && x.ff ? 'disabled' : ''}></label>`
-      : x && !x.ff ? `<b class="gfb-score">${i ? x.b : x.a}</b>` : '';
+    // The total, worked out from the halves; under it, the halves that make it up.
+    const tot = x && !x.ff ? (i ? x.b : x.a) : q.any ? q.tot[i] : null;
+    const parts = q.any && !(x && x.ff) ? `<span class="gfb-hs">${q.h.map(p => num(p[i]) ? +p[i] : '–').join(' + ')}</span>` : '';
+    const sc = EDIT ? `${halfIns(id, i, n, x && x.ff)}${tot != null ? `<b class="gfb-score sm" aria-label="Total for ${esc(n)}">${tot}</b>` : ''}`
+      : tot != null ? `<b class="gfb-score">${tot}</b>${parts}` : '';
     const ff = x && x.ff ? ` · ${x.w === i ? 'wins by forfeit' : 'forfeited'}` : '';
     return `<div class="gfb-side ${i ? 'b' : 'a'} ${st}" title="${esc(n)}">${avs(n)}<b class="gfb-name">${esc(tShort(n))}</b><span class="gfb-rec">${rec(n)}${ff}</span><span class="gfb-sc">${sc}</span></div>`;
   };
@@ -2213,7 +2260,8 @@ function gfBanner(F, open){
     </div>
     <div>
       <div class="gfb-row">${side(0)}<div class="gfb-mid"><span class="gfb-vs">VS</span></div>${side(1)}</div>
-      <div class="gfb-foot">${meet ? `<span>${ic('swap')}${esc(meet)}</span>` : ''}${x && x.w === -1 ? `<span class="warn">${ic('zap')}A final cannot end level. Play a decider and update the score.</span>` : ''}${EDIT && F.locked ? `<button class="btn" data-act="unlock" data-ev="t2">${ic('unlock')}Unlock finalists</button>` : ''}</div>
+      <div class="gfb-foot"><span>${ic('swap')}Two 15-minute halves · sides switch at half-time</span>${!x && q.ht ? `<span class="live">${ic('clock')}Half-time: ${esc(tShort(E[0]))} ${q.h[0][0]}–${q.h[0][1]} ${esc(tShort(E[1]))}</span>` : ''}${meet ? `<span>${ic('swap')}${esc(meet)}</span>` : ''}${x && x.w === -1 && !EDIT ? `<span class="warn">${ic('zap')}Level at ${x.a}–${x.b}. Sudden-death decider: the first team to get a kill wins.</span>` : ''}${x && x.dec ? `<span class="gold">${ic('zap')}Level at ${x.a}–${x.b}, won on the sudden-death decider</span>` : ''}${EDIT && F.locked ? `<button class="btn" data-act="unlock" data-ev="t2">${ic('unlock')}Unlock finalists</button>` : ''}</div>
+      ${decPick(id, E)}
     </div>
   </section>
   <button type="button" class="lgdone glass ${open ? 'open' : ''}" data-act="lg" data-ev="t2" aria-expanded="${open}" aria-controls="lgbody">${ic('check')}<b>League stage complete</b><span>${T.done}/${T.total} played · the top ${T.adv} meet in the Grand Final</span><span class="lg-tog">${open ? 'Hide league' : 'Show league'}${ic('chev')}</span></button>`;
@@ -2495,9 +2543,9 @@ function ffModal(id){
 }
 
 /* ---------------- Sync with GameON ---------------- */
-const WRITES = new Set(['pl', 'clear', 'ff', 'lock', 'unlock', 'rules', 'import', 'reset', 'reveal', 'hide', 'mh-new', 'mh-edit', 'mh-del']);
+const WRITES = new Set(['pl', 'clear', 'ff', 'dec', 'lock', 'unlock', 'rules', 'import', 'reset', 'reveal', 'hide', 'mh-new', 'mh-edit', 'mh-del']);
 const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-const editing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[data-k],input[data-s]')); };
+const editing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[data-k],input[data-s],input[data-h]')); };
 // Local edits the server has not confirmed yet, as one change per match, final line-up or rule set.
 function pending(){
   if (!EDIT) return [];
@@ -2592,7 +2640,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const act = t.dataset.act, id = t.dataset.id, n = t.dataset.n;
   if (!EDIT && WRITES.has(act)) return;
-  if (id && scoresLocked(id) && ['pl', 'clear', 'ff'].includes(act)) return;
+  if (id && scoresLocked(id) && ['pl', 'clear', 'ff', 'dec'].includes(act)) return;
   if (act === 'pl'){
     snap(id);
     const v = +t.dataset.v, r = S.r[id] = S.r[id] || {};
@@ -2612,6 +2660,7 @@ document.addEventListener('click', e => {
     else openModal({title:`Clear ${MI[id].final ? 'the Final' : id}?`, icon:'reset', tone:'danger', sub:'This removes the places, kills or scores entered for this match.', actions:[{label:'Keep it', focus:true}, {label:'Clear result', cls:'danger', icon:'reset', fn:go}]});
   }
   else if (act === 'ff'){ ffModal(id); }
+  else if (act === 'dec'){ const r = S.r[id], x = t2Res(id); if (!r || !x || !(x.w === -1 || x.dec)) return; snap(id); r.d = +t.dataset.w; save(); render(true); report(); }
   else if (act === 'lock'){ const F = finalists(t.dataset.ev); S.fin = S.fin || {}; S.fin[t.dataset.ev] = F.names.slice(); commit(`${t.dataset.ev === 'ch' ? 'Showdown line-up' : 'Finalists'} locked: ${F.names.map(x => t.dataset.ev === 'ffa' ? first(x) : tShort(x)).join(', ')}`); }
   else if (act === 'reveal' || act === 'hide'){
     const key = t.dataset.key, on = act === 'reveal', nm = CL_NAME[key] || 'this event';
@@ -2681,7 +2730,7 @@ popEl.addEventListener('pointerdown', e => e.preventDefault());
 popEl.addEventListener('mousemove', e => { const o = e.target.closest('.opt'); if (o && POP && +o.dataset.i !== POP.idx){ POP.idx = +o.dataset.i; popEl.querySelectorAll('.opt.act').forEach(x => x.classList.remove('act')); o.classList.add('act'); spotIn.setAttribute('aria-activedescendant', o.id); } });
 document.addEventListener('input', e => {
   const t = e.target;
-  if ((t.dataset.k || t.dataset.s) && (!EDIT || scoresLocked(t.dataset.k || t.dataset.s))) return;
+  if ((t.dataset.k || t.dataset.s || t.dataset.h) && (!EDIT || scoresLocked(t.dataset.k || t.dataset.s || t.dataset.h))) return;
   if (t.dataset.k){
     const id = t.dataset.k; snap(id);
     const r = S.r[id] = S.r[id] || {}; r.k = r.k || {}; r.pl = r.pl || {}; delete r.ff; delete r.s;
@@ -2693,10 +2742,20 @@ document.addEventListener('input', e => {
     r.s[+t.dataset.i] = t.value === '' ? null : Math.max(0, Math.min(999, Math.round(+t.value) || 0));
     if (r.s[0] == null && r.s[1] == null) delete S.r[id];
     save();
+  } else if (t.dataset.h){
+    const id = t.dataset.h; snap(id);
+    const r = S.r[id] = S.r[id] || {}; delete r.ff;
+    const h = r.h = r.h || [[null, null], [null, null]];
+    h[+t.dataset.half][+t.dataset.i] = t.value === '' ? null : Math.max(0, Math.min(HALF_MAX, Math.round(+t.value) || 0));
+    const q = halves(id);
+    r.s = q.full ? q.tot : [null, null];
+    if (!q.full || q.tot[0] !== q.tot[1]) delete r.d;
+    if (!q.any) delete S.r[id];
+    save();
   } else if (t.id === 'pq'){ UI.pq = t.value; $('plList').innerHTML = playerList(); }
   else if (t.id === 'spotIn'){ openSpot(); }
 });
-document.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.s) soon(); });
+document.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.s || e.target.dataset.h) soon(); });
 spotIn.addEventListener('focus', () => { if (S.track) spotIn.select(); openSpot(); });
 spotIn.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== spotIn){ closePop(); syncSpot(); } }, 120));
 $('importIn').addEventListener('change', e => {
@@ -2730,7 +2789,7 @@ document.addEventListener('keydown', e => {
     else if (k === 'Escape'){ e.preventDefault(); closePop(); spotIn.blur(); }
     return;
   }
-  if (t.matches && t.matches('input[data-k],input[data-s]') && k === 'Enter'){ e.preventDefault(); t.blur(); return; }
+  if (t.matches && t.matches('input[data-k],input[data-s],input[data-h]') && k === 'Enter'){ e.preventDefault(); t.blur(); return; }
   if (!menuEl.hidden){
     const items = [...menuEl.querySelectorAll('.mi')], i = items.indexOf(document.activeElement);
     if (k === 'Escape'){ e.preventDefault(); toggleMenu(false, true); return; }
