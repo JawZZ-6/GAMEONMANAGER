@@ -5,6 +5,7 @@ import { Auth } from './auth';
 import { JsonStore } from './store';
 import { AppError, publicEvent, entrantName, moneySummary } from '../shared/domain';
 import { registrationCatalogue } from '../shared/registration';
+import { rulesFor } from './secret-rules';
 
 function token(req:Request){return req.headers.cookie?.split(';').map(s=>s.trim()).find(s=>s.startsWith('gameon_session='))?.slice(15);}
 function csv(rows:unknown[][]){return '\uFEFF'+rows.map(row=>row.map(cell=>{let s=String(cell??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n');}
@@ -43,10 +44,12 @@ export function createApp({store,auth,origin,trustProxy=0,registrationLimit=300,
   app.get(['/live','/live/'],async(req,res)=>{
     codPage??=readFile(new URL('./live/cod.html',import.meta.url),'utf8');
     let html:string;try{html=await codPage;}catch(e){codPage=undefined;throw e;}
-    const boot=JSON.stringify({cod:store.read().cod,edit:auth.authorised(token(req))}).replace(/</g,'\\u003c');
+    const cod=store.read().cod;const boot=JSON.stringify({cod,rules:rulesFor(cod.reveal),edit:auth.authorised(token(req))}).replace(/</g,'\\u003c');
     res.set('Cache-Control','no-store').type('html').send(html.replace('<!--COD-BOOT-->',()=>`<script>window.COD_BOOT=${boot};</script>`));
   });
   app.get('/api/cod',(_req,res)=>res.json(store.read().cod));
+  // Public rules for /live/rules and the Rules pop-ups on /live; a secret event's rules appear once it is revealed.
+  app.get('/api/rules',(_req,res)=>res.json(rulesFor(store.read().cod.reveal)));
   app.post('/api/cod',privateOnly,async(req,res)=>res.json(await store.updateCod(req.body)));
   app.get('/api/registration',(_req,res)=>res.json(registrationCatalogue(store.read())));
   // With GAMEON_TRUST_PROXY unset this is the socket address, so behind a proxy it is one shared limit.
