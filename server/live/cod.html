@@ -538,6 +538,21 @@ button.pick:active{transform:scale(.98)}
 .clgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .cl-open{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:860px){ .cl-open{grid-template-columns:1fr} }
+/* The Showdown: dossier across the top, then its two games side by side (stacked on narrow screens). */
+.cl-open.cl-stack{grid-template-columns:minmax(0,1fr)}
+.sd-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:860px){ .sd-games{grid-template-columns:minmax(0,1fr)} }
+/* A game's map, 16:9, at the top of its card. */
+.gmap{position:relative;margin:0;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--stroke);background:var(--sunk)}
+.gmap img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.gmap-bg{position:absolute;inset:-24px;background:center/cover no-repeat;filter:blur(22px) brightness(.45) saturate(1.2)}
+.gmap figcaption{z-index:1;position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;background:rgba(8,6,20,.62);backdrop-filter:blur(6px)}
+.gmap figcaption svg{width:14px;height:14px}
+.gmap.ph{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--cc) 22%,transparent),transparent 60%),repeating-linear-gradient(0deg,transparent 0 23px,color-mix(in srgb,var(--cc) 14%,transparent) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,color-mix(in srgb,var(--cc) 14%,transparent) 23px 24px),var(--sunk)}
+.gmap-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:var(--muted)}
+.gmap-ph svg{width:30px;height:30px;color:var(--cc);margin-bottom:4px}
+.gmap-ph b{color:var(--fg);font-size:14px}
+.gmap-ph small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 .dossier{--cc:var(--warn);position:relative;overflow:hidden;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .dossier.locked{background:repeating-linear-gradient(135deg,transparent 0 16px,color-mix(in srgb,var(--fg) 2.5%,transparent) 16px 32px),var(--glass)}
 .dossier.open{--cc:var(--c-board);border-color:color-mix(in srgb,var(--cc) 40%,transparent);background:radial-gradient(130% 90% at 0% 0%,color-mix(in srgb,var(--cc) 16%,transparent),transparent 60%),var(--glass)}
@@ -566,6 +581,45 @@ button.pick:active{transform:scale(.98)}
 .ds-four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;border-radius:16px;background:var(--sunk)}
 .ds-four .ds-side:last-child{flex-direction:row;text-align:left}
 @media (max-width:520px){ .ds-four{grid-template-columns:1fr} }
+/* Rules pop-ups: a Rules button on each page */
+.gh-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gfb-top .rbtn{margin-left:auto}
+.ds-btns{display:flex;flex-wrap:wrap;gap:8px}
+.rpop{color:var(--fg)}
+.rpop .rp-fmt{font-weight:600;line-height:1.5}
+.rpop .rp-h{font-size:17px;margin:22px 0 6px;color:var(--fg)}
+.rpop .rp-h:first-child{margin-top:0}
+.rpop .rp-s{margin-top:14px}
+.rpop .rp-s h3{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.rpop ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.rpop li{line-height:1.5}
+.rpop .rp-lock,.rpop .rp-gen{display:flex;gap:8px;align-items:flex-start;color:var(--muted)}
+.rpop .rp-gen{margin-top:18px;padding-top:12px;border-top:1px solid var(--stroke);font-size:13px}
+.rpop .rp-lock svg,.rpop .rp-gen svg{width:16px;height:16px;flex:none;margin-top:2px}
+.rpop a{color:var(--primary)}
+/* Mayhem: the kill counter and the lobby form */
+.mhc{padding:18px;display:grid;gap:14px}
+.mhc-big{display:flex;align-items:center;gap:14px}
+.mhc-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;color:var(--cc);background:color-mix(in srgb,var(--cc) 15%,transparent);flex:none}
+.mhc-ico svg{width:28px;height:28px}
+.mhc-big b{display:block;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;color:var(--cc)}
+.mhc-big span{font-size:13px;color:var(--muted);font-weight:600}
+.mhc-row{display:grid;gap:10px}
+.mhc-row > div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--sunk)}
+.mhc-row > div > svg{width:18px;height:18px;color:var(--cc);flex:none;margin-top:2px}
+.mhc-row small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.mhc-row b{display:block;font-weight:700;overflow-wrap:anywhere}
+.mhc-row em{font-style:normal;font-size:13px;color:var(--muted)}
+.mhc-note{display:flex;gap:8px;font-size:13px;color:var(--muted)}
+.mhc-note svg{width:15px;height:15px;flex:none;margin-top:2px}
+.mhf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mhf label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mhf input{height:42px;border-radius:12px;border:1px solid var(--stroke);background:var(--sunk);padding:0 12px;font:500 15px Inter,system-ui,sans-serif;color:var(--fg);text-transform:none;letter-spacing:0}
+.mhf input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+@media (max-width:520px){ .mhf{grid-template-columns:1fr} }
+/* Eight tabs (with Classified and Mayhem) on a 375px phone */
+.dock.dock:has(a:nth-child(8)) a{font-size:8px;letter-spacing:-.04em}
+.dock.dock:has(a:nth-child(8)) a svg{width:19px;height:19px}
 /* Seven tabs (with Classified) on a 375px phone */
 .dock:has(a:nth-child(7)) a{font-size:9px;letter-spacing:-.02em;padding-inline:0}
 /* What's at stake */
@@ -957,7 +1011,8 @@ Object.assign(IC, {
   lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   unlock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
   flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
-  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>'
 });
 
 /* ---------------- Events & data ---------------- */
@@ -968,7 +1023,9 @@ const EV = {
   // Showdown is revealed (see Classified): then the Challenger #1 and #2 play FFA #4 and #5 for it.
   ch:{key:'ch', path:'challenger', name:'COD · Challenger', short:'CH', cc:'var(--c-board)', icon:'zap', fid:'F-PLAYIN'},
   // The Challenger 2v2: a round robin between the newcomer teams, on its own view of the Challenger page.
-  c2:{key:'c2', path:'challenger/2v2', name:'COD · Challenger 2v2', short:'CH 2v2', cc:'var(--c-pc)', icon:'users', fid:null}
+  c2:{key:'c2', path:'challenger/2v2', name:'COD · Challenger 2v2', short:'CH 2v2', cc:'var(--c-pc)', icon:'users', fid:null},
+  // Mayhem: the open, just-for-fun free-for-all once the finals are done. Organisers add lobbies on the night.
+  mh:{key:'mh', path:'mayhem', name:'COD · Mayhem', short:'Mayhem', cc:'var(--c-party)', icon:'flame', fid:null}
 };
 const lobby = ev => ev === 'ffa' || ev === 'ch'; // four-player lobbies scored by finishing place
 const ORD = ['DNS','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th','13th','14th','15th','16th'];
@@ -1007,6 +1064,15 @@ const GN = {final:'Tue 1 Dec', duel:'Tue 1 Dec · 12 PM', duelL:'Tuesday 1 Dec a
 MI['F-2V2'] = {id:'F-2V2', ev:'t2', final:true, loc:'Game Night', w:null};
 // The Showdown is two 10-minute free-for-all games; game 1 keeps the old id.
 const SDG = ['F-PLAYIN', 'F-PLAYIN-2'];
+// The map for each Showdown game, shown at the top of its card in a 16:9 frame. Images live in public/maps/.
+// The whole image is fitted in (top-down minimaps are square), zoom enlarges it past any empty border around the
+// map, and a blurred copy fills the sides. rotate turns a tall map on its side so it fills the wide frame.
+// With no img the card shows a placeholder.
+const SD_MAPS = [{name:'Shipment', img:'/maps/shipment.jpg', zoom:1.4}, {name:'Killhouse', img:'/maps/killhouse.webp', zoom:1.4, rotate:90}];
+function mapArt(x, g){
+  if (x && x.img) return `<figure class="gmap"><span class="gmap-bg" style="background-image:url('${esc(x.img)}')" aria-hidden="true"></span><img src="${esc(x.img)}" alt="${esc(x.name ? `Game ${g} map: ${x.name}` : `Game ${g} map`)}" loading="lazy" decoding="async"${x.zoom || x.rotate ? ` style="transform:${x.rotate ? `rotate(${+x.rotate}deg) ` : ''}scale(${+x.zoom || 1})"` : ''}>${x.name ? `<figcaption>${ic('pin')}${esc(x.name)}</figcaption>` : ''}</figure>`;
+  return `<figure class="gmap ph" role="img" aria-label="Game ${g} map to be announced"><span class="gmap-ph">${ic('map')}<b>${esc((x && x.name) || 'Map to be announced')}</b><small>Game ${g}</small></span></figure>`;
+}
 SDG.forEach((id, i) => MI[id] = {id, ev:'ch', final:true, game:i + 1, loc:'Paradise Room', w:null});
 const IDS = {ffa:MATCHES.filter(m => m.ev === 'ffa').map(m => m.id), t2:MATCHES.filter(m => m.ev === 't2').map(m => m.id), ch:MATCHES.filter(m => m.ev === 'ch').map(m => m.id), c2:MATCHES.filter(m => m.ev === 'c2').map(m => m.id)};
 const CHON = D.ch.length > 0 && IDS.ch.length > 0; // the Challenger group only shows once it has players and lobbies
@@ -1014,7 +1080,7 @@ const CHREG = (D.ch.length > 0 || D.chTeams.length > 0) && !CHON; // newcomers h
 const EVS = CHON ? ['ffa', 't2', 'ch'] : ['ffa', 't2'];
 const isHost = (m, n) => m.ev === 'ch' && !m.final && !D.ch.includes(n);
 // Lobbies (FFA, Challenger and the Showdown) are scored by place; the 2v2 games by score.
-const isLobby = id => { const m = MI[id]; return m.ev === 'ffa' || m.ev === 'coc' || m.ev === 'ch'; };
+const isLobby = id => { const m = MI[id]; return m.ev === 'ffa' || m.ev === 'coc' || m.ev === 'ch' || m.ev === 'mh'; };
 const people = m => lobby(m.ev) ? m.p : m.p.flatMap(t => t.split(' & '));
 const teamOf = n => D.teams.find(t => t.split(' & ').includes(n)) || null;
 const tShort = t => t.split(' & ').map(n => n.split(' ')[0]).join(' & ');
@@ -1046,7 +1112,7 @@ function moveResults(r){
   });
   return r;
 }
-const pick = c => { const p = clone({r:(c && c.r) || {}, fin:(c && c.fin) || {}, rules:(c && c.rules) || {}, reveal:(c && c.reveal) || {}}); moveResults(p.r); return p; };
+const pick = c => { const p = clone({r:(c && c.r) || {}, fin:(c && c.fin) || {}, rules:(c && c.rules) || {}, reveal:(c && c.reveal) || {}, mh:(c && c.mh) || {}}); moveResults(p.r); return p; };
 let EDIT = !!BOOT.edit;
 let BASE = pick(BOOT.cod); // the results the server last confirmed
 let S = Object.assign(clone(BASE), {track:''});
@@ -1060,7 +1126,13 @@ let RR = RU(), CACHE = {};
 // to the Grand Final.
 const revealed = k => !!(S.reveal && S.reveal[k]);
 const DUEL = () => CHON && revealed('duel');
-function bust(){ CACHE = {}; RR = RU(); }
+function bust(){ CACHE = {}; RR = RU(); syncMH(); }
+// Mayhem lobbies (MH-01, MH-02…) come and go on the night, so they join MI from the saved state on every render.
+const MH = () => Object.keys(S.mh || {}).sort((a, b) => +a.slice(3) - +b.slice(3));
+function syncMH(){
+  Object.keys(MI).forEach(id => { if (MI[id].ev === 'mh') delete MI[id]; });
+  MH().forEach(id => MI[id] = {id, ev:'mh', p:S.mh[id], loc:'Game Night', w:null});
+}
 
 /* ---------------- Scoring engine ---------------- */
 const ffaPts = (v,k) => v > 0 ? (+RR.place[v-1] || 0) + (+k || 0) * RR.kill : 0;
@@ -1431,7 +1503,8 @@ function rowsFFA(id, E, lock){
   const r = S.r[id] || {}, pl = r.pl || {}, kk = r.k || {};
   return `<div class="sc">${E.map((n,i) => {
     const v = pl[n], k = kk[n], p = ffaPts(v, k), host = isHost(m, n);
-    const sub = host ? (v === 0 ? 'Host · no-show' : v ? `Host · ${ORD[v]} · not counted` : 'Host · not counted')
+    const sub = m.ev === 'mh' ? (v === 0 ? 'No-show' : v ? `${ORD[v]}${num(k) && +k ? ` · ${plural(+k, 'kill')}` : ''}` : 'Just for fun')
+      : host ? (v === 0 ? 'Host · no-show' : v ? `Host · ${ORD[v]} · not counted` : 'Host · not counted')
       : v === 0 ? 'No-show · 0 pts' : v ? (fin ? `Finished ${ORD[v]}` : `${ORD[v]} · ${plural(p, 'pt')}`) : fin ? (m.ev === 'coc' ? (i < 2 ? '2v2 champion' : 'Challenger 2v2 champion') : m.ev === 'ch' ? (sdSeats()[i] || {}).lab || '' : `Seed ${i+1}`) : rankTxt(m.ev, n);
     const bt = (val, lab, cls, aria) => `<button class="${cls}" data-act="pl" data-id="${id}" data-n="${esc(n)}" data-v="${val}" aria-pressed="${v === val}" aria-label="${esc(aria)}" ${lock ? 'disabled' : ''}>${lab}</button>`;
     const btns = E.map((_,j) => bt(j+1, ORD[j+1], j === 0 ? 'g1' : '', `${n} finished ${ORD[j+1]}`)).join('') + bt(0, 'DNS', 'dn', `${n} did not show`);
@@ -1490,6 +1563,7 @@ function finalCard(ev){
     : (T.done && E.length && lock && !F.wait) ? `<button class="btn trk" data-act="lock" data-ev="${ev}">${ic('lock')}${pin ? 'Lock in Showdown line-up' : `Lock in current top ${n}`}</button>` : '';
   const one = (gid, i) => `<article class="match card final" id="card-${gid}" style="--cc:${EV[ev].cc}">
     <div class="mh"><span class="mid">${pin ? `THE SHOWDOWN · Game ${i + 1} of ${SDG.length}` : ev === 'ffa' ? `GRAND FINAL · Game ${i + 1} of ${FG.length}` : 'GRAND FINAL'}</span><span class="when">${pin ? `${GN.duel} · Paradise Room` : `${GN.final} · Game Night`}</span></div>
+    ${pin ? mapArt(SD_MAPS[i], i + 1) : ''}
     ${ch && !i ? `<div class="crown">${ic(pin ? 'zap' : 'crown')}<div><small>${pin ? 'Through to the Grand Final' : `${EV[ev].short} champion${ev === 't2' ? 's' : ''}`}</small><b>${esc(ch)}</b></div></div>` : ''}
     <div class="mt">${pill(status(gid))}${lock && E.length ? ' <span class="pill">Provisional</span>' : ''}<span class="acts">${acts(gid, lock || !EDIT)}</span></div>
     ${ev === 'ffa' || pin ? rowsFFA(gid, E, lock || !EDIT) : rowsT2(gid, E, lock || !EDIT)}
@@ -1733,7 +1807,7 @@ function lockedCard(x){
 }
 function duelCard(x){
   const side = o => `<div class="ds-side">${o.n ? av(o.n) : '<span class="av ghost">?</span>'}<span><b>${esc(o.n || 'To be decided')}</b><small>${esc(o.lab)}${o.n && !o.sure ? ' · for now' : ''}</small></span></div>`;
-  return `<section class="cl-open" aria-label="Event ${x.no}: The Showdown">
+  return `<section class="cl-open cl-stack" aria-label="Event ${x.no}: The Showdown">
     <article class="dossier card open">
       <div class="ds-top"><span class="ds-stamp">${ic('unlock')}Declassified</span><span class="ds-no">Event ${x.no}</span></div>
       <h2 class="display ds-name">The Showdown</h2>
@@ -1741,9 +1815,10 @@ function duelCard(x){
       <p class="ds-brief">One last ticket to the FFA Grand Final, and four players after it: FFA leaderboard #${RR.ffaAdv} and #${RR.ffaAdv + 1}, and the Challenger #1 and #2. Two 10-minute free-for-all games, played like the league lobbies, on ${GN.duelL} in the Paradise Room, before the Grand Final. Place points add up (${RR.place.join(' / ')}); level on points goes to most wins, then kills, then the better finish in game 2. The top scorer takes the last Grand Final seat.</p>
       <div class="ds-four">${sdSeats().map(side).join('')}</div>
       <div class="meta"><span>${ic('users')}4-way free-for-all</span><span>${ic('crosshair')}Two 10-minute games</span><span>${ic('cal')}${GN.duel}</span><span>${ic('pin')}Paradise Room</span><span>${ic('trophy')}Last Grand Final seat</span></div>
-      ${EDIT ? `<div class="ds-foot"><span>${ic('info')}Revealed to everyone</span><button class="btn" data-act="hide" data-key="${x.key}">${ic('lock')}Hide again</button></div>` : ''}
+      <div class="ds-foot"><span>${ic('info')}Revealed to everyone</span><span class="ds-btns">${rulesBtn('cod-showdown', 'Showdown rules')}${EDIT ? `<button class="btn" data-act="hide" data-key="${x.key}">${ic('lock')}Hide again</button>` : ''}</span></div>
     </article>
-    <div class="coc-games">${sdBoard()}${finalCard('ch')}</div>
+    ${sdBoard()}
+    <div class="sd-games">${finalCard('ch')}</div>
   </section>`;
 }
 function cocCard(x){
@@ -1756,7 +1831,7 @@ function cocCard(x){
       <p class="ds-brief">The last word of Game Night. The 2v2 champions and the Challenger 2v2 champions split up and play two 10-minute free-for-all games: every player for themselves, partners included. Place points add up (${RR.place.join(' / ')}); level on points goes to most wins, then kills, then the better finish in game 2. The top scorer is crowned Champion of Champions.</p>
       <div class="ds-vs">${side(a, '2v2 champions')}<span class="vs">VS</span>${side(b, 'Challenger 2v2 champions')}</div>
       <div class="meta"><span>${ic('crosshair')}Free-for-all · 2 games</span><span>${ic('cal')}${GN.final} · after the 2v2 final</span><span>${ic('pin')}Game Night</span><span>${ic('crown')}Champion of Champions</span></div>
-      ${EDIT ? `<div class="ds-foot"><span>${ic('info')}Revealed to everyone</span><button class="btn" data-act="hide" data-key="${x.key}">${ic('lock')}Hide again</button></div>` : ''}
+      <div class="ds-foot"><span>${ic('info')}Revealed to everyone</span><span class="ds-btns">${rulesBtn('cod-coc', 'Rules')}${EDIT ? `<button class="btn" data-act="hide" data-key="${x.key}">${ic('lock')}Hide again</button>` : ''}</span></div>
     </article>
     <div class="coc-games">${cocBoard()}${COC.map(cocGame).join('')}</div>
   </section>`;
@@ -1793,6 +1868,103 @@ function viewClassified(){
   <div class="clgrid">${CL.map(x => !x.soon && revealed(x.key) ? (x.key === 'duel' ? duelCard(x) : cocCard(x)) : lockedCard(x)).join('')}</div>`;
 }
 
+/* ---------------- Rules pop-ups ---------------- */
+// Each page opens its own event's rules. They come from the server: the public rules, plus a secret event's rules
+// once it is revealed. They are fetched again whenever a reveal changes, so the pop-up is never stale.
+let RULES = (BOOT.rules && BOOT.rules.tiles) || [];
+function loadRules(){ fetch('/api/rules', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.tiles)) RULES = j.tiles; }).catch(() => {}); }
+const rulesBtn = (ids, label = 'Rules') => `<button type="button" class="btn rbtn" data-act="rulespop" data-r="${ids}">${ic('list')}${label}</button>`;
+const rulesHTML = t => t.locked ? `<p class="rp-lock">${ic('lock')}<span>Classified. These rules unlock when the organisers reveal the event.</span></p>`
+  : `<p class="rp-fmt">${esc(t.format)}</p>${t.sections.map(x => `<section class="rp-s"><h3>${esc(x.heading)}</h3><ul>${x.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}`;
+function showRules(ids){
+  const ts = ids.map(id => RULES.find(t => t.id === id)).filter(Boolean);
+  if (!ts.length){ location.href = '/live/rules'; return; }
+  const one = ts.length === 1;
+  openModal({title:one ? `${ts[0].title}: rules` : 'Rules', icon:'list', sub:esc(one ? ts[0].tag : ts.map(t => t.title).join(' · ')),
+    html:`<div class="rpop">${ts.map(t => `${one ? '' : `<h3 class="rp-h display">${esc(t.title)}</h3>`}${rulesHTML(t)}`).join('')}<p class="rp-gen">${ic('info')}<span>The <a href="/live/rules#general">general rules</a> apply too. On the night, the organisers’ decision is final.</span></p></div>`,
+    actions:[{label:'All rules', fn:() => { location.href = '/live/rules'; }}, {label:'Got it', cls:'primary', focus:true}]});
+}
+
+/* ---------------- Mayhem ---------------- */
+// The open free-for-all once the finals are done: anyone pays LKR 50 a game, and organisers put them in lobbies
+// of 2 to 8. No points, no table and no champion: just a kill counter for bragging rights.
+const MH_FEE = 50, MH_MAX = 8;
+const mhNext = () => 'MH-' + String(Math.max(0, ...Object.keys(S.mh || {}).map(x => +x.slice(3) || 0)) + 1).padStart(2, '0');
+function mhStats(){
+  if (CACHE.mhz) return CACHE.mhz;
+  const per = {}; let kills = 0, played = 0, best = null;
+  MH().forEach(id => {
+    if (!ffaDone(id)) return;
+    played++;
+    const r = S.r[id];
+    MI[id].p.forEach(n => {
+      const v = r.pl[n]; if (v === 0) return;
+      const k = +((r.k || {})[n]) || 0, o = per[n] = per[n] || {n, k:0, g:0, w:0};
+      kills += k; o.k += k; o.g++; if (v === 1) o.w++;
+      if (k && (!best || k > best.k)) best = {n, k, id};
+    });
+  });
+  const rows = Object.values(per).sort((a, b) => b.k - a.k || a.n.localeCompare(b.n));
+  const top = rows.length && rows[0].k ? rows.filter(o => o.k === rows[0].k) : [];
+  return CACHE.mhz = {kills, played, players:rows.length, top, best};
+}
+function mhCounter(z){
+  const top = z.top.length ? z.top.map(o => esc(o.n)).join(' & ') : 'Nobody yet';
+  return `<article class="card mhc" style="--cc:${EV.mh.cc}" aria-label="Mayhem kill counter">
+    <div class="mhc-big"><span class="mhc-ico">${ic('skull')}</span><div><b class="display">${z.kills}</b><span>Mayhem ${z.kills === 1 ? 'kill' : 'kills'} tonight</span></div></div>
+    <div class="mhc-row">
+      <div>${ic('flame')}<span><small>Top fragger tonight${z.top.length > 1 ? ' (shared)' : ''}</small><b>${top}</b>${z.top.length ? `<em>${plural(z.top[0].k, 'kill')}</em>` : ''}</span></div>
+      <div>${ic('zap')}<span><small>Best single game</small><b>${z.best ? esc(z.best.n) : 'Nobody yet'}</b>${z.best ? `<em>${plural(z.best.k, 'kill')} in ${z.best.id}</em>` : ''}</span></div>
+      <div>${ic('users')}<span><small>Played so far</small><b>${plural(z.played, 'lobby', 'lobbies')}</b><em>${plural(z.players, 'player')}</em></span></div>
+    </div>
+    <p class="mhc-note">${ic('info')}<span>Bragging rights only. Mayhem has no points, no table and no medals.</span></p>
+  </article>`;
+}
+function mhCard(id){
+  const m = MI[id], d = done(id), lock = !EDIT;
+  const tools = EDIT ? `<button class="ib sm" data-act="mh-edit" data-id="${id}" aria-label="Change the players in ${id}" title="Change players">${ic('users')}</button><button class="ib sm" data-act="mh-del" data-id="${id}" aria-label="Delete ${id}" title="Delete lobby">${ic('x')}</button>` : '';
+  return `<article class="match card ${d ? 'done' : ''}" id="card-${id}" style="--cc:${EV.mh.cc}">
+    <div class="mh"><span class="mid">${id}</span><span class="stn">Game Night</span><span class="when">${plural(m.p.length, 'player')}</span></div>
+    <div class="mt">${pill(d ? {k:'done', t:'Played', i:'check'} : {k:'', t:'Up next'})}<span class="acts">${acts(id, lock)}${tools}</span></div>
+    ${rowsFFA(id, m.p, lock)}
+  </article>`;
+}
+function mhModal(id){
+  const cur = id ? S.mh[id] || [] : [], nid = id || mhNext();
+  const known = [...new Set([...PLAYERS.map(p => p.n), ...Object.values(S.mh || {}).flat()])].sort((a, b) => a.localeCompare(b));
+  const html = `<datalist id="mhNames">${known.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="mhf">${Array.from({length:MH_MAX}, (_, i) => `<label><span>Player ${i + 1}${i < 2 ? '' : ' · optional'}</span><input id="mh-p${i}" list="mhNames" maxlength="120" autocomplete="off" value="${esc(cur[i] || '')}"></label>`).join('')}</div>`;
+  openModal({title:id ? `Change players · ${id}` : `New Mayhem lobby · ${nid}`, icon:'users',
+    sub:`2 to ${MH_MAX} players who have paid LKR ${MH_FEE}, in the order they paid. Spell names the same way each time so the kill counter adds up their games.`, html,
+    actions:[{label:'Cancel'}, {label:id ? 'Save players' : 'Add lobby', cls:'primary', icon:'check', fn:() => {
+      const names = Array.from({length:MH_MAX}, (_, i) => $('mh-p' + i).value.trim().replace(/\s+/g, ' ')).filter(Boolean);
+      if (names.length < 2){ toast('A lobby needs at least 2 players', true); return false; }
+      const dup = names.find((n, i) => names.findIndex(x => x.toLowerCase() === n.toLowerCase()) !== i);
+      if (dup){ toast(`${dup} is in this lobby twice`, true); return false; }
+      S.mh = Object.assign({}, S.mh, {[nid]:names});
+      // Places and kills of anyone who left the lobby go with them, and places beyond the new lobby size are cleared.
+      const r = S.r[nid];
+      if (r){ Object.keys(r.pl || {}).forEach(n => { if (!names.includes(n) || r.pl[n] > names.length) delete r.pl[n]; }); Object.keys(r.k || {}).forEach(n => { if (!names.includes(n)) delete r.k[n]; }); }
+      commit(id ? `${nid} players saved` : `${nid} added: ${names.map(first).join(', ')}`);
+    }}]});
+  setTimeout(() => { const f = [...$('modal').querySelectorAll('.mhf input')].find(x => !x.value); if (f) f.focus(); }, 60);
+}
+function viewMayhem(){
+  const ids = MH(), z = mhStats(), next = ids.filter(id => !done(id)), played = ids.filter(done).reverse();
+  const blk = (t, xs) => `<section class="dayblk"><h2 class="day-h glass display">${t}<small>${plural(xs.length, 'lobby', 'lobbies')}</small></h2><div class="mgrid">${xs.map(mhCard).join('')}</div></section>`;
+  const empty = `<div class="card empty">${ic('flame')}<b>No lobbies yet</b><span>${EDIT ? `Add a lobby as players pay. Each one holds 2 to ${MH_MAX}.` : `Mayhem opens once the finals are done. Pay LKR ${MH_FEE} at the GameON desk to get in the queue.`}</span></div>`;
+  return `<section class="ghead glass mhhead" style="--cc:${EV.mh.cc}">
+    <div><span class="badge">${ic('flame')}Open to everyone · Game Night · after the finals</span><h1 class="display">Mayhem</h1>
+    <p class="fmt">Once the finals are done, anyone can jump in. Pay LKR ${MH_FEE} a game to an organiser at the GameON desk and you go into the next lobby: a 10-minute free-for-all, up to ${MH_MAX} players. No points, no table, no medals. Just play.</p>
+    <div class="meta"><span>${ic('ticket')}LKR ${MH_FEE} a game</span><span>${ic('crosshair')}10-minute free-for-all</span><span>${ic('users')}2 to ${MH_MAX} a lobby</span><span>${ic('party')}Just for fun</span></div>
+    <div class="gh-act">${rulesBtn('cod-mayhem', 'Mayhem rules')}${EDIT ? `<button class="btn primary" data-act="mh-new">${ic('users')}New lobby</button>` : ''}</div></div>
+  </section>
+  <div class="evgrid">
+    <aside class="evside" aria-label="Kill counter">${mhCounter(z)}</aside>
+    <div>${ids.length ? (next.length ? blk('Up next', next) : '') + (played.length ? blk('Played', played) : '') : empty}</div>
+  </div>`;
+}
+
 /* ---------------- Views ---------------- */
 const unitTxt = ev => ev === 'ffa' ? D.ffa.length + ' players' : ev === 'ch' ? D.ch.length + ' newcomers' : D.teams.length + ' teams';
 const chFfaFmt = () => `${D.ch.length} newcomers in ${IDS.ch.length} four-player lobbies: 4 matches each, and everyone meets every other newcomer at least once. Points for finishing place; ${DUEL() ? `Challenger #1 and #2 meet FFA #${RR.ffaAdv} and #${RR.ffaAdv + 1} in The Showdown for the last Grand Final seat.` : 'Challenger #1 takes the last Grand Final seat.'}`;
@@ -1804,7 +1976,7 @@ function finalsClock(now){
   const next = [...(DUEL() ? [{t:GN.sdAt, big:`The Showdown · ${GN.duel}`}] : []), {t:GN.nightAt, big:`Game Night · ${GN.final} · ${GN.night}`}].find(x => now < x.t);
   if (next) return {eb:'Countdown', big:next.big, t:+next.t};
   const all = champion('ffa') && champion('t2') && (!revealed('e2') || champion('coc'));
-  return {eb:'Right now', big:all ? 'Every title decided' : 'Game Night is on', t:null};
+  return {eb:'Right now', big:all ? 'Every title decided · Mayhem is on' : 'Game Night is on', t:null};
 }
 function viewFinals(){
   const clk = finalsClock(NOW()), sd = DUEL(), e2 = revealed('e2');
@@ -1858,8 +2030,18 @@ function viewFinals(){
       ch ? crown('Champion of Champions: ', ch) : stat('clock', z.played ? `After game ${z.played} of ${COC.length}` : `${COC.length} games · not started`));
   };
   const tiles = [sd ? sdTile() : locked('sd', cl1), ffaTile(), t2Tile(), e2 ? cocTile() : locked('coc', cl2)];
+  // Mayhem is not a final, so it gets its own tile after them: open to everyone, just for fun.
+  const mz = mhStats(), mn = MH().length;
+  const mhTile = `<a class="gcard card mhtile" href="#/mayhem" style="--cc:${EV.mh.cc}">
+    <div class="gtop"><span class="gico">${ic('flame')}</span><h3 class="display">Mayhem</h3>${ic('arrow','i go')}</div>
+    <p class="fmt">Once the finals are done, anyone can play. LKR ${MH_FEE} a game at the GameON desk, 10-minute free-for-all lobbies of up to ${MH_MAX}. No points, no medals: just for fun.</p>
+    ${mz.played ? stat('skull', `${plural(mz.kills, 'kill')} so far${mz.top.length ? ` · top fragger ${esc(mz.top.map(o => first(o.n)).join(' & '))}` : ''}`) : ''}
+    <div class="meta"><span>${ic('cal')}${GN.final} · after the finals</span><span>${ic('ticket')}LKR ${MH_FEE} a game</span></div>
+    ${stat('users', mn ? `${plural(mn, 'lobby', 'lobbies')} · ${mz.played} played` : 'The queue opens after the finals')}
+  </a>`;
   // The running order, without times: only The Showdown has one, and only once it is revealed.
   const order = [sd && ['The Showdown', 'Paradise Room', EV.ch.cc, '#/classified'], ['FFA Grand Final', 'Game Night', EV.ffa.cc, '#/ffa'], ['2v2 Grand Final', 'Game Night', EV.t2.cc, '#/2v2'], e2 && ['Champion of Champions', 'Game Night', 'var(--gold)', '#/classified']].filter(Boolean);
+  order.push(['Mayhem', 'open to everyone', EV.mh.cc, '#/mayhem']);
   const ol = order.map(([n, w, cc, href], i) => `<li><a href="${href}"><time>${String(i + 1).padStart(2, '0')}</time><span class="dot" style="--cc:${cc}"></span><span>${n} · ${w}</span></a></li>`).join('');
   // The champions wall; a secret event joins it once revealed.
   const W = [['ffa', EV.ffa.name, EV.ffa.cc, '#/ffa'], ['t2', EV.t2.name, EV.t2.cc, '#/2v2'], ['c2', EV.c2.name, EV.c2.cc, '#/challenger/2v2'], sd && ['ch', 'The Showdown', EV.ch.cc, '#/classified'], e2 && ['coc', 'Champion of Champions', 'var(--gold)', '#/classified']].filter(Boolean);
@@ -1870,7 +2052,7 @@ function viewFinals(){
       <span class="eyebrow">${ic('trophy')}Game on for Charity · COD Finals Day</span>
       <h1 class="display">Finals Day.<br><span class="gt">Every title on the line.</span></h1>
       <p>The leagues are done and every title is decided on ${GN.final}. ${EDIT ? 'Score each final from its page. Everyone watching sees results straight away.' : 'Follow every final here as it is played.'}</p>
-      <div class="hero-cta"><a class="btn primary" href="#/ffa">${ic('crosshair')}FFA Grand Final</a><a class="btn" href="#/2v2">${ic('users')}2v2 Grand Final</a><a class="btn" href="#/classified">${ic('lock')}Classified</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#/ffa">${ic('crosshair')}FFA Grand Final</a><a class="btn" href="#/2v2">${ic('users')}2v2 Grand Final</a><a class="btn" href="#/classified">${ic('lock')}Classified</a><a class="btn" href="#/mayhem">${ic('flame')}Mayhem</a></div>
     </div>
     <div class="glass cdp">
       <span class="eyebrow">${ic('clock')}${clk.eb}</span>
@@ -1880,6 +2062,7 @@ function viewFinals(){
     </div>
   </section>
   <section><h2 class="sec-h display"><span class="ico" style="--cc:var(--gold)">${ic('trophy')}</span>The finals <small>${GN.final}</small></h2><div class="ggrid fgrid">${tiles.join('')}</div></section>
+  <section><h2 class="sec-h display"><span class="ico" style="--cc:${EV.mh.cc}">${ic('flame')}</span>After the finals <small>Open to everyone</small></h2><div class="ggrid fgrid">${mhTile}</div></section>
   <section><h2 class="sec-h display"><span class="ico">${ic('crown')}</span>Champions <small>${W.filter(w => champion(w[0])).length} of ${W.length} crowned</small></h2><div class="wall" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${wall}</div></section>`;
 }
 function viewOverview(){
@@ -1991,7 +2174,8 @@ function viewCh2(){
   return `<section class="ghead glass art art-ch" style="--cc:${EV.c2.cc}">
     <div><span class="badge">${ic('users')}CH 2v2 · Paradise Room · round robin</span><h1 class="display">${EV.c2.name}</h1>
     <p class="fmt">${D.chTeams.length} teams, each playing the other ${D.chTeams.length - 1} once. Enter each team’s score; the higher score wins. The top of the table takes the Challenger 2v2 title.</p>
-    <div class="meta"><span>${ic('users')}${plural(D.chTeams.length, 'team')}</span><span>${ic('cal')}${plural(ids.length, 'match', 'matches')}</span><span>${ic('trophy')}Challenger 2v2 title</span>${ch ? `<span style="color:var(--gold);font-weight:700">${ic('crown')}${esc(tShort(ch))}</span>` : ''}</div></div>
+    <div class="meta"><span>${ic('users')}${plural(D.chTeams.length, 'team')}</span><span>${ic('cal')}${plural(ids.length, 'match', 'matches')}</span><span>${ic('trophy')}Challenger 2v2 title</span>${ch ? `<span style="color:var(--gold);font-weight:700">${ic('crown')}${esc(tShort(ch))}</span>` : ''}</div>
+    <div class="gh-act">${rulesBtn(pageRules('c2'))}</div></div>
     ${ringHTML(dn, ids.length)}
   </section>
   ${chToggle('2v2')}
@@ -2023,7 +2207,7 @@ function gfBanner(F, open){
   };
   return `<section class="ghead glass art art-t2f gfb ${ch ? 'crowned' : ''}" id="card-${id}" style="--cc:${EV.t2.cc}">
     <div class="gfb-head">
-      <div class="gfb-top"><span class="badge">${ic('trophy')}COD · 2v2 · Paradise Room</span>${pill(status(id))}${EDIT ? `<span class="acts">${acts(id, false)}</span>` : ''}</div>
+      <div class="gfb-top"><span class="badge">${ic('trophy')}COD · 2v2 · Paradise Room</span>${pill(status(id))}${EDIT ? `<span class="acts">${acts(id, false)}</span>` : ''}${rulesBtn(pageRules('t2'))}</div>
       <h1 class="display">2v2 Grand Final</h1>
       ${ch ? `<div class="gfb-champ">${ic('crown')}<span><small>2v2 champions</small><b>${esc(tShort(ch))}</b></span></div>` : ''}
     </div>
@@ -2073,7 +2257,7 @@ function ffaBanner(N, open){
   const stage = ch ? pill(status(FG[0])) : Z.played ? pill({k:'today', t:`After game ${Z.played} of ${FG.length}`}) : pill({k:'', t:`${GN.final} · Game Night`});
   return `<section class="ghead glass art art-ffa gfb ffb ${ch ? 'crowned' : ''}" ${EDIT ? '' : `id="card-${FG[0]}"`} style="--cc:${EV.ffa.cc}">
     <div class="gfb-head">
-      <div class="gfb-top"><span class="badge">${ic('trophy')}COD · FFA · Paradise Room</span>${stage}</div>
+      <div class="gfb-top"><span class="badge">${ic('trophy')}COD · FFA · Paradise Room</span>${stage}${rulesBtn(pageRules('ffa'))}</div>
       <h1 class="display">FFA Grand Final</h1>
       ${ch ? `<div class="gfb-champ">${ic('crown')}<span><small>FFA champion</small><b>${esc(ch)}</b></span></div>` : ''}
     </div>
@@ -2083,6 +2267,8 @@ function ffaBanner(N, open){
   <button type="button" class="lgdone glass ${open ? 'open' : ''}" data-act="lg" data-ev="ffa" aria-expanded="${open}" aria-controls="lgbody">${ic('check')}<b>${T.complete ? 'League stage complete' : `Top ${N.length} settled`}</b><span>${T.done}/${T.total} played · ${left ? `${plural(left, 'lobby', 'lobbies')} left, but ${left === 1 ? 'it' : 'they'} can’t change the top ${N.length}` : `the top ${N.length} are in the Grand Final`}</span><span class="lg-tog">${open ? 'Hide league' : 'Show league'}${ic('chev')}</span></button>
   ${EDIT ? finalCard('ffa') : ''}`;
 }
+// The rules each page's Rules button opens.
+const pageRules = ev => ev === 'ch' || ev === 'c2' ? (DUEL() ? 'cod-challenger,cod-showdown' : 'cod-challenger') : ev === 't2' ? 'cod-finals,cod-2v2' : 'cod-finals,cod-ffa';
 function viewEvent(ev, sub){
   if (ev === 'ch' && sub === '2v2' && IDS.c2.length) return viewCh2();
   const E = EV[ev], T = table(ev), ids = IDS[ev], now = NOW(), ch = champion(ev);
@@ -2108,7 +2294,8 @@ function viewEvent(ev, sub){
   const rm = route().m, open = !ban || !!UI.lg[ev] || !!(rm && MI[rm] && MI[rm].ev === ev && !MI[rm].final);
   return `${gf ? gfBanner(F2, open) : N ? ffaBanner(N, open) : `<section class="ghead glass art art-${ev}" style="--cc:${E.cc}">
     <div><span class="badge">${ic(E.icon)}${E.short} · Paradise Room · 20 min</span><h1 class="display">${E.name}</h1><p class="fmt">${fmt}</p>
-    <div class="meta"><span>${ic('users')}${unitTxt(ev)}</span><span>${ic('cal')}${ids.length} matches</span><span>${ic('trophy')}${ev === 'ch' ? (DUEL() ? 'Top 2 to The Showdown' : '#1 to the Grand Final') : ev === 'ffa' && CHON ? `Top ${T.adv - 1} + ${DUEL() ? 'Showdown winner' : 'Challenger #1'} to the final` : `Top ${T.adv} to the final`}</span>${ch ? `<span style="color:var(--gold);font-weight:700">${ic('crown')}${esc(ch)}</span>` : ''}</div></div>
+    <div class="meta"><span>${ic('users')}${unitTxt(ev)}</span><span>${ic('cal')}${ids.length} matches</span><span>${ic('trophy')}${ev === 'ch' ? (DUEL() ? 'Top 2 to The Showdown' : '#1 to the Grand Final') : ev === 'ffa' && CHON ? `Top ${T.adv - 1} + ${DUEL() ? 'Showdown winner' : 'Challenger #1'} to the final` : `Top ${T.adv} to the final`}</span>${ch ? `<span style="color:var(--gold);font-weight:700">${ic('crown')}${esc(ch)}</span>` : ''}</div>
+    <div class="gh-act">${rulesBtn(pageRules(ev))}</div></div>
     ${ringHTML(dn, ids.length)}
   </section>`}
   ${ev === 'ch' ? chToggle('ffa') : ''}
@@ -2218,7 +2405,7 @@ function standingsText(){
 /* ---------------- Router & render ---------------- */
 const TABS = [['home','#/','Overview','home'], ['ffa','#/ffa','FFA','crosshair'], ['t2','#/2v2','2v2','users'], ['schedule','#/schedule','Schedule','cal'], ['players','#/players','Players','user']];
 if (CHON || CHREG) TABS.splice(3, 0, ['ch','#/challenger','Challenger','zap']);
-if (CHON) TABS.splice(4, 0, ['cl','#/classified','Classified','lock']);
+if (CHON) TABS.splice(4, 0, ['cl','#/classified','Classified','lock'], ['mh','#/mayhem','Mayhem','flame']);
 function route(){
   const h = location.hash.replace(/^#\/?/, '');
   const [path, qs] = h.split('?');
@@ -2245,6 +2432,7 @@ function render(keepScroll){
   else if (parts[0] === '2v2'){ tab = 't2'; html = viewEvent('t2'); }
   else if (parts[0] === 'challenger' && (CHON || CHREG)){ tab = 'ch'; html = CHON ? viewEvent('ch', parts[1]) : viewChallengers(); }
   else if (parts[0] === 'classified' && CHON){ tab = 'cl'; html = viewClassified(); }
+  else if (parts[0] === 'mayhem' && CHON){ tab = 'mh'; html = viewMayhem(); }
   else if (parts[0] === 'schedule'){ tab = 'schedule'; html = viewSchedule(); }
   else if (parts[0] === 'players'){ tab = 'players'; html = viewPlayers(); }
   else html = viewOverview();
@@ -2287,7 +2475,8 @@ function report(){
   const msgs = [];
   let crowned = null;
   Object.keys(PRE).forEach(id => {
-    const m = MI[id], was = PRE[id], d = done(id);
+    const m = MI[id], was = PRE[id]; if (!m) return;
+    const d = done(id);
     if (m.final){ const c = champion(m.ev); if (c && c !== was.c) crowned = m.ev === 'coc' ? `${c} crowned Champion of Champions` : m.ev === 'ch' ? `${c} wins The Showdown` : `${c} crowned ${EV[m.ev].short} champion${m.ev === 't2' ? 's' : ''}`; else if (m.game && d && !was.d) msgs.push(`${m.ev === 'coc' ? 'Champion of Champions' : m.ev === 'ch' ? 'Showdown' : 'Grand Final'} game ${m.game} saved`); }
     else if (d && !was.d) msgs.push(`${id} saved · ${resText(id)}`);
     else if (!d && was.d) msgs.push(`${id} is incomplete again`);
@@ -2306,13 +2495,14 @@ function ffModal(id){
 }
 
 /* ---------------- Sync with GameON ---------------- */
-const WRITES = new Set(['pl', 'clear', 'ff', 'lock', 'unlock', 'rules', 'import', 'reset', 'reveal', 'hide']);
+const WRITES = new Set(['pl', 'clear', 'ff', 'lock', 'unlock', 'rules', 'import', 'reset', 'reveal', 'hide', 'mh-new', 'mh-edit', 'mh-del']);
 const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const editing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[data-k],input[data-s]')); };
 // Local edits the server has not confirmed yet, as one change per match, final line-up or rule set.
 function pending(){
   if (!EDIT) return [];
-  const ch = [], fin = S.fin || {};
+  const ch = [], fin = S.fin || {}, mh = S.mh || {}, mh0 = BASE.mh || {};
+  new Set([...Object.keys(mh), ...Object.keys(mh0)]).forEach(id => { if (!eq(mh[id], mh0[id])) ch.push({op:'mayhem', id, names:mh[id] || null}); });
   new Set([...Object.keys(S.r), ...Object.keys(BASE.r)]).forEach(id => { if (!eq(S.r[id], BASE.r[id])) ch.push({op:'result', id, value:S.r[id] || null}); });
   ['ffa', 't2', 'ch'].forEach(ev => { if (!eq(fin[ev], BASE.fin[ev])) ch.push({op:'finalists', ev, names:fin[ev] || null}); });
   if (!eq(S.rules || {}, BASE.rules)) ch.push({op:'rules', rules:S.rules || {}});
@@ -2328,6 +2518,7 @@ function adopt(cod){
     if (c.op === 'result'){ if (c.value) S.r[c.id] = c.value; else delete S.r[c.id]; }
     else if (c.op === 'finalists'){ if (c.names) S.fin[c.ev] = c.names; else delete S.fin[c.ev]; }
     else if (c.op === 'reveal'){ S.reveal = S.reveal || {}; S.reveal[c.key] = c.on; }
+    else if (c.op === 'mayhem'){ S.mh = S.mh || {}; if (c.names) S.mh[c.id] = c.names; else delete S.mh[c.id]; }
     else S.rules = c.rules;
   });
 }
@@ -2370,6 +2561,7 @@ function signedOut(){
 }
 function fromServer(cod){
   if (!cod || eq(pick(cod), BASE)) return;
+  if (!eq(cod.reveal || {}, BASE.reveal || {})) loadRules();
   adopt(cod); paint();
 }
 let pollT = 0, streamOk = false;
@@ -2429,7 +2621,7 @@ document.addEventListener('click', e => {
         : 'It goes back to a locked card, and the rest of the site says the Challenger #1 takes the last seat again. Scores already entered are kept.',
       actions:[{label:'Cancel', focus:true}, {label:on ? 'Reveal to everyone' : 'Hide again', cls:'primary', icon:on ? 'unlock' : 'lock', fn:() => {
         S.reveal = Object.assign({}, S.reveal, {[key]:on});
-        commit(on ? `${nm} is revealed` : `${nm} is hidden again`);
+        commit(on ? `${nm} is revealed` : `${nm} is hidden again`); setTimeout(loadRules, 1500);
         if (on) confetti();
       }}]});
   }
@@ -2449,7 +2641,15 @@ document.addEventListener('click', e => {
   else if (act === 'untrack'){ setTrack(''); }
   else if (act === 'pmodal'){ playerModal(n); }
   else if (act === 'modal-x'){ closeModal(t.tagName !== 'A'); }
-  else if (act === 'modal-a'){ const a = MODAL && MODAL.actions[+t.dataset.i]; if (a && a.fn) a.fn(); closeModal(); }
+  else if (act === 'modal-a'){ const a = MODAL && MODAL.actions[+t.dataset.i]; if (a && a.fn && a.fn() === false) return; closeModal(); }
+  else if (act === 'rulespop'){ showRules(t.dataset.r.split(',')); }
+  else if (act === 'mh-new'){ mhModal(null); }
+  else if (act === 'mh-edit'){ mhModal(id); }
+  else if (act === 'mh-del'){
+    openModal({title:`Delete ${id}?`, icon:'x', tone:'danger', sub:`This removes the lobby${S.r[id] ? ' and its places and kills' : ''} for everyone watching.`, actions:[{label:'Keep it', focus:true}, {label:'Delete lobby', cls:'danger', icon:'x', fn:() => {
+      const mh = Object.assign({}, S.mh); delete mh[id]; S.mh = mh; delete S.r[id]; commit(`${id} deleted`);
+    }}]});
+  }
   else if (act === 'rules'){ toggleMenu(false); rulesModal(); }
   else if (act === 'copy'){
     toggleMenu(false);
@@ -2460,7 +2660,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'export'){
     toggleMenu(false);
-    const blob = new Blob([JSON.stringify({app:'cod-tracker-26', exported:new Date().toISOString(), r:S.r, fin:S.fin, rules:S.rules}, null, 2)], {type:'application/json'});
+    const blob = new Blob([JSON.stringify({app:'cod-tracker-26', exported:new Date().toISOString(), r:S.r, fin:S.fin, rules:S.rules, mh:S.mh}, null, 2)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cod-results.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('Results exported');
   }
@@ -2503,7 +2703,7 @@ $('importIn').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f || !EDIT) return;
   const fr = new FileReader();
   fr.onload = () => {
-    try { const j = JSON.parse(fr.result); if (!j || typeof j.r !== 'object' || j.r === null) throw 0; S.r = j.r; S.fin = j.fin || {}; if (j.rules) S.rules = j.rules; commit('Results imported'); }
+    try { const j = JSON.parse(fr.result); if (!j || typeof j.r !== 'object' || j.r === null) throw 0; S.r = j.r; S.fin = j.fin || {}; if (j.rules) S.rules = j.rules; if (j.mh) S.mh = j.mh; commit('Results imported'); }
     catch(err){ openModal({title:'That file did not work', icon:'alert', tone:'danger', sub:'It is not a COD results export. Pick the .json file made by Export results.', actions:[{label:'OK', cls:'primary'}]}); }
     e.target.value = '';
   };

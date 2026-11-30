@@ -23,7 +23,9 @@ describe('COD live scorecard page',()=>{
     const {app,store}=await fixture();await store.updateCod({changes:[ffa]});
     const res=await request(app).get('/live').expect(200).expect('Content-Type',/html/).expect('Cache-Control','no-store');
     expect(res.text).toContain('COD Showdown');expect(res.text).not.toContain('<!--COD-BOOT-->');
-    expect(boot(res.text)).toEqual({cod:{r:{'CODF-01':ffa.value},fin:{},rules:{},reveal:{}},edit:false});
+    const b=boot(res.text);expect(b.cod).toEqual({r:{'CODF-01':ffa.value},fin:{},rules:{},reveal:{},mh:{}});expect(b.edit).toBe(false);
+    // The Rules pop-ups get the public rules, with the secret event still a locked placeholder.
+    expect(b.rules.tiles.find((t:{id:string})=>t.id==='cod-coc')).toMatchObject({locked:true});expect(res.text).not.toContain('No teaming');
     await request(app).get('/live/').expect(200).expect('Content-Type',/html/);
   });
   it('marks signed-in organisers as editors',async()=>{
@@ -42,7 +44,7 @@ describe('COD live scorecard page',()=>{
 describe('COD results API',()=>{
   it('lets anyone read results but only organisers save them',async()=>{
     const {app}=await fixture();
-    expect((await request(app).get('/api/cod').expect(200)).body).toEqual({r:{},fin:{},rules:{},reveal:{}});
+    expect((await request(app).get('/api/cod').expect(200)).body).toEqual({r:{},fin:{},rules:{},reveal:{},mh:{}});
     await request(app).post('/api/cod').set('Origin',origin).send({changes:[ffa]}).expect(401);
     const agent=await organiser(app);
     await agent.post('/api/cod').set('Origin','https://evil.test').send({changes:[ffa]}).expect(403);
@@ -56,7 +58,7 @@ describe('COD results API',()=>{
     await b.post('/api/cod').set('Origin',origin).send({changes:[{op:'result',id:'COD2-01',value:{s:[3,1]}}]}).expect(200);
     const cod=store.read().cod;expect(Object.keys(cod.r).sort()).toEqual(['COD2-01','CODF-01']);
     await a.post('/api/cod').set('Origin',origin).send({changes:[{op:'result',id:'CODF-01',value:null},{op:'rules',rules:{win:4}},{op:'finalists',ev:'t2',names:['Team A','Team B']}]}).expect(200);
-    expect(store.read().cod).toEqual({r:{'COD2-01':{s:[3,1]}},fin:{t2:['Team A','Team B']},rules:{win:4},reveal:{}});
+    expect(store.read().cod).toEqual({r:{'COD2-01':{s:[3,1]}},fin:{t2:['Team A','Team B']},rules:{win:4},reveal:{},mh:{}});
   });
   it('is not blocked by registrations or other edits that bump the event revision',async()=>{
     const {app,store}=await fixture();const agent=await organiser(app);
@@ -67,8 +69,8 @@ describe('COD results API',()=>{
     const {app,store,dir}=await fixture();const agent=await organiser(app);
     for(const changes of [[],[{op:'result',id:'../x',value:null}],[{op:'result',id:'CODF-01',value:{pl:{A:99}}}],[{op:'result',id:'COD2-01',value:{s:[1,2],extra:true}}],[{op:'rules',rules:{ffaAdv:1}}],[{op:'reveal',key:'e3',on:true}],[{op:'reveal',key:'duel',on:'yes'}],[{op:'nuke'}]])
       await agent.post('/api/cod').set('Origin',origin).send({changes}).expect(400);
-    expect(store.read().cod).toEqual({r:{},fin:{},rules:{},reveal:{}});
-    expect(JSON.parse(await readFile(join(dir,'event.json'),'utf8')).cod).toEqual({r:{},fin:{},rules:{},reveal:{}});
+    expect(store.read().cod).toEqual({r:{},fin:{},rules:{},reveal:{},mh:{}});
+    expect(JSON.parse(await readFile(join(dir,'event.json'),'utf8')).cod).toEqual({r:{},fin:{},rules:{},reveal:{},mh:{}});
   });
   it('pushes saved results to live viewers',async()=>{
     const {app,store}=await fixture();const server=app.listen(0,'127.0.0.1');servers.push(server);await new Promise(r=>server.once('listening',r));
@@ -86,7 +88,7 @@ describe('COD results data',()=>{
     const {dir,store}=await fixture();await store.close();stores.splice(0);
     const file=join(dir,'event.json');const saved=JSON.parse(await readFile(file,'utf8'));delete saved.cod;await writeFile(file,JSON.stringify(saved));
     const reopened=await JsonStore.open(dir);stores.push(reopened);
-    expect(reopened.read().cod).toEqual({r:{},fin:{},rules:{},reveal:{}});
+    expect(reopened.read().cod).toEqual({r:{},fin:{},rules:{},reveal:{},mh:{}});
   });
   it('stores Challenger lobbies, the play-in score and a locked play-in line-up',async()=>{
     const {app,store}=await fixture();const agent=await organiser(app);
@@ -106,6 +108,6 @@ describe('COD results data',()=>{
   it('applies forfeits and clears final line-ups',()=>{
     const cod=codSchema.parse({fin:{ffa:['A','B']}});
     applyCodChanges(cod,[{op:'result',id:'COD2-02',value:{ff:1}},{op:'finalists',ev:'ffa',names:null}]);
-    expect(cod).toEqual({r:{'COD2-02':{ff:1}},fin:{},rules:{},reveal:{}});
+    expect(cod).toEqual({r:{'COD2-02':{ff:1}},fin:{},rules:{},reveal:{},mh:{}});
   });
 });

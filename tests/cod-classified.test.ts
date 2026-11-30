@@ -65,7 +65,7 @@ describe('COD Classified tab', () => {
     expect(txt).toContain('Place points add up (4 / 3 / 2 / 1)');
     expect(txt).toContain('The top scorer takes the last Grand Final seat');
     expect(txt).toContain('THE SHOWDOWN · Game 2 of 2');
-    expect(txt).not.toMatch(/Search & Destroy|best of 13|Shipment|[Pp]istols/);
+    expect(txt).not.toMatch(/Search & Destroy|best of 13|[Pp]istols/);
     expect(v).toContain('Someone thought they were out.'); // the teaser for Event 02 is different, so this is the Duel's
     expect(p.run<number>(`(() => { const d = document.createElement('div'); d.innerHTML = viewClassified(); return d.querySelectorAll('.dossier.locked').length; })()`)).toBe(1); // Event 02 stays locked
     // The rest of the site switches to the Duel.
@@ -127,5 +127,20 @@ describe('COD Classified tab', () => {
     const z = load({...base, r:{...base.r, 'F-PLAYIN':{...g1, k:{}}, 'F-PLAYIN-2':g2}});
     expect(z.run('champion("ch")')).toBe(P);
     z.close();
+  });
+});
+
+describe('The Showdown games', () => {
+  const games = `(() => { const d = document.createElement('div'); d.innerHTML = viewClassified(); const g = d.querySelector('.cl-stack .sd-games'); return g ? [...g.children].map(c => ({id:c.id, map:c.querySelector('.gmap') ? (c.querySelector('.gmap img') ? c.querySelector('.gmap img').getAttribute('src') : 'placeholder') : null})) : null; })()`;
+  it('sit side by side under the dossier, game 1 on Shipment and game 2 on Killhouse', () => {
+    const p = load(REVEALED);
+    expect(p.run(games)).toEqual([{id:'card-F-PLAYIN', map:'/maps/shipment.jpg'}, {id:'card-F-PLAYIN-2', map:'/maps/killhouse.webp'}]);
+    p.close();
+  });
+  it('show a placeholder for a game whose map has no image', () => {
+    const p = load(REVEALED);
+    p.run(`SD_MAPS[1] = {name:'', img:''}`);
+    expect(p.run(games)).toEqual([{id:'card-F-PLAYIN', map:'/maps/shipment.jpg'}, {id:'card-F-PLAYIN-2', map:'placeholder'}]);
+    p.close();
   });
 });
