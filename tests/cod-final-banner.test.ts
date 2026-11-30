@@ -24,7 +24,7 @@ const view = (p:ReturnType<typeof load>) => p.run<{banner:string; header:boolean
   const d = document.createElement('div'); d.innerHTML = viewEvent('t2');
   const b = d.querySelector('.gfb');
   return {banner:b ? b.textContent.replace(/\\s+/g, ' ') : '', header:!!d.querySelector('.ghead:not(.gfb)'), strip:(d.querySelector('.lgdone') || {}).textContent || '',
-    finals:d.querySelectorAll('#card-F-2V2').length, inputs:d.querySelectorAll('input[data-s="F-2V2"]').length,
+    finals:d.querySelectorAll('#card-F-2V2').length, inputs:d.querySelectorAll('input[data-h="F-2V2"]').length,
     side:[...d.querySelectorAll('.gfb-side')].map(s => s.className)};
 })()`);
 
@@ -55,7 +55,7 @@ describe('COD 2v2 Grand Final banner', () => {
 
   it('lets organisers type the final scores on the banner, then crowns the winners', () => {
     const e = load(DONE, true);
-    expect(view(e).inputs).toBe(2);
+    expect(view(e).inputs).toBe(4); // a box for each half, for each team
     e.close();
     const p = load({...DONE, r:{...DONE.r, 'F-2V2':{s:[700, 820]}}});
     const v = view(p);
@@ -92,12 +92,12 @@ describe('COD 2v2 Grand Final banner', () => {
     p.run('UI.lg.t2 = true'); // open the league section
     const v = p.run<{open:string[]; shut:number; acts:number; lockPills:number}>(`(() => {
       const d = document.createElement('div'); d.innerHTML = viewEvent('t2');
-      const ins = [...d.querySelectorAll('input[data-s]')];
-      return {open:ins.filter(i => !i.disabled).map(i => i.dataset.s), shut:ins.filter(i => i.disabled).length,
+      const ins = [...d.querySelectorAll('input[data-s],input[data-h]')];
+      return {open:ins.filter(i => !i.disabled).map(i => i.dataset.s || i.dataset.h), shut:ins.filter(i => i.disabled).length,
         acts:d.querySelectorAll('[data-act="clear"][data-id^="COD2-"],[data-act="ff"][data-id^="COD2-"]').length,
         lockPills:d.querySelectorAll('.match .pill.locked').length};
     })()`);
-    expect(v.open).toEqual(['F-2V2', 'F-2V2']);
+    expect(v.open).toEqual(['F-2V2', 'F-2V2', 'F-2V2', 'F-2V2']);
     expect(v.shut).toBe(20);
     expect(v.acts).toBe(0);
     expect(v.lockPills).toBe(10);

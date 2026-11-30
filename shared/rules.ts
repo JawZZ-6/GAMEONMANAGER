@@ -116,7 +116,7 @@ export const ruleTiles:RuleTile[]=[
       'If nobody can take the seat, the games go ahead with the players who are there.',
       'Seats are settled before game 1. A player who leaves after game 1 scores DNS for game 2 and is not replaced.']},
   ]},
-  {id:'cod-finals',title:'Grand Finals',tag:'PC · Game Night · Tue 1 Dec, from 6 PM',format:'FFA: the top 3 and the Showdown winner play a best of 3. 2v2: the top two league teams play one match for the title.',sections:[
+  {id:'cod-finals',title:'Grand Finals',tag:'PC · Game Night · Tue 1 Dec, from 6 PM',format:'FFA: the top 3 and the Showdown winner play a best of 3. 2v2: the top two league teams play one match of two 15-minute halves for the title.',sections:[
     {heading:'Before you play',items:[
       'Check in at Game Night by 6 PM. The organisers call each final in turn. Finals have no fixed start times.',
       'The organisers assign the PCs. Set your mouse sensitivity, keybinds and audio before the game starts. Do not change anything that affects gameplay.',
@@ -127,8 +127,10 @@ export const ruleTiles:RuleTile[]=[
       'Points for each game: 1st 4, 2nd 3, 3rd 2, 4th 1. DNS scores 0. The player with the most points after game 3 is the FFA champion.',
       'Level on points: most game wins, then most kills, then the higher league seed. The Showdown winner is seed 4.']},
     {heading:'2v2 Grand Final',items:[
-      'The 2v2 league #1 and #2 play one match in the same format as the league.',
-      'The higher score wins the title. A final cannot end level: if the scores are tied, a sudden-death decider is played, and the first team to get a kill wins.']},
+      'The 2v2 league #1 and #2 play one team deathmatch on the Promod config, in two 15-minute halves.',
+      'Teams switch sides at half-time: the team that attacks in the first half defends in the second, and the other way round.',
+      'Both halves\' scores are added up, and the higher total wins the title.',
+      'A final cannot end level: if the totals are tied, a sudden-death decider is played, and the first team to get a kill wins.']},
     {heading:'If a finalist cannot play',items:[
       'FFA: the runner-up of The Showdown takes the seat if they are there and can play straight away.',
       '2v2: a team must play with both of its registered players. If it cannot, the league #3 team takes its place if both of its players are there. Otherwise the team that is there wins by forfeit.',
