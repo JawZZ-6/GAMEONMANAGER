@@ -7,7 +7,8 @@ type Win = {eval(code:string):unknown; close():void};
 const { JSDOM } = createRequire(import.meta.url)('jsdom') as {JSDOM:new (html:string, options:{runScripts:string; pretendToBeVisual:boolean; url:string; beforeParse(w:object):void}) => {window:Win}};
 
 // Runs the real /live scorecard script, then reads its tables.
-const page = readFileSync(new URL('../server/live/cod.html', import.meta.url), 'utf8');
+// These league snapshots come from before Game Night, so nobody is out of the finals yet.
+const page = readFileSync(new URL('../server/live/cod.html', import.meta.url), 'utf8').replace(/const OUT = \{[^}]*\};/, 'const OUT = {};');
 function load(cod:object, {challenger = true, lobbies = true, now = 0} = {}){
   let html = page.replace('<!--COD-BOOT-->', `<script>window.COD_BOOT=${JSON.stringify({cod, edit:false})};</script>`);
   // Before the draw the page had no Challenger matches: strip them to see the line-up-only page.

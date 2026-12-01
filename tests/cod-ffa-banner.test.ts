@@ -7,7 +7,8 @@ type Win = {eval(code:string):unknown; close():void};
 const { JSDOM } = createRequire(import.meta.url)('jsdom') as {JSDOM:new (html:string, options:{runScripts:string; pretendToBeVisual:boolean; url:string; beforeParse(w:object):void}) => {window:Win}};
 
 // Runs the real /live scorecard script with the given results.
-const page = readFileSync(new URL('../server/live/cod.html', import.meta.url), 'utf8');
+// These league snapshots come from before Game Night, so nobody is out of the finals yet.
+const page = readFileSync(new URL('../server/live/cod.html', import.meta.url), 'utf8').replace(/const OUT = \{[^}]*\};/, 'const OUT = {};');
 function load(cod:object, edit = false){
   const html = page.replace('<!--COD-BOOT-->', `<script>window.COD_BOOT=${JSON.stringify({cod, edit})};</script>`);
   const dom = new JSDOM(html, {runScripts:'dangerously', pretendToBeVisual:true, url:'http://localhost/live', beforeParse(w){
