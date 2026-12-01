@@ -100,6 +100,7 @@ export const ruleTiles:RuleTile[]=[
   {id:'cod-showdown',title:'The Showdown',tag:'PC · 4-way free-for-all · Tue 1 Dec, 12 PM · Paradise Room',format:'FFA #4 and #5 meet the Challenger #1 and #2 in two 10-minute free-for-all games. The top scorer takes the last seat in the FFA Grand Final.',sections:[
     {heading:'Who plays',items:[
       'FFA leaderboard #4 and #5, and Challenger table #1 and #2, from the final league tables.',
+      'If an FFA Grand Final finalist is out before The Showdown, the FFA seats move down one: #4 takes the Grand Final seat, and #5 and #6 play The Showdown.',
       'The organisers lock in the line-up before game 1. It is shown on the live board under Classified.']},
     {heading:'Check-in',items:[
       'Be in the Paradise Room by 11:45 AM. Game 1 starts at 12 PM.',
@@ -132,7 +133,8 @@ export const ruleTiles:RuleTile[]=[
       'Both halves\' scores are added up, and the higher total wins the title.',
       'A final cannot end level: if the totals are tied, a sudden-death decider is played, and the first team to get a kill wins.']},
     {heading:'If a finalist cannot play',items:[
-      'FFA: the runner-up of The Showdown takes the seat if they are there and can play straight away.',
+      'FFA, before The Showdown: if a top-3 finalist is out, every seat moves down the leaderboard. The next player takes the Grand Final seat, and the two players after them play The Showdown.',
+      'FFA, after The Showdown: the runner-up of The Showdown takes the seat if they are there and can play straight away.',
       '2v2: a team must play with both of its registered players. If it cannot, the league #3 team takes its place if both of its players are there. Otherwise the team that is there wins by forfeit.',
       'Seats are settled before the final starts. Once it starts, nobody is replaced, and a player who misses a game scores DNS for it.']},
     {heading:'Crashes and results',items:[

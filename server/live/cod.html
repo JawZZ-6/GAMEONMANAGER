@@ -546,6 +546,14 @@ button.pick:active{transform:scale(.98)}
 .lnote{margin:9px 12px 6px;font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:flex-start}
 .lnote svg{width:15px;height:15px;margin-top:1px}
 .lnote.warn{color:var(--warn)}
+/* A player out of the finals: kept on the table, greyed and tagged, with a note on what moved. */
+.league tr.out td{opacity:.55}
+.league tr.out .tn{text-decoration:line-through}
+.outtag{margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}
+.twist{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;color:var(--fg);background:color-mix(in srgb,var(--warn) 13%,var(--glass,rgba(0,0,0,.35)));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}
+.twist svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--warn)}
+.twist b{color:var(--warn)}
+.league .twist{margin:6px 12px 12px;font-size:12.5px}
 /* Classified: secret events as dossiers */
 .clgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .cl-open{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -1196,6 +1204,13 @@ const done = id => isLobby(id) ? ffaDone(id) : !!t2Res(id);
 const LOCKED = new Set(['t2']);
 const scoresLocked = id => { const m = MI[id]; return !!m && !m.final && LOCKED.has(m.ev); };
 
+// Players out of the finals. They keep their league record, but every seat they would have taken passes down
+// the line: the next player on the table moves up. OUT_NOTE tells everyone watching what changed.
+const OUT = {'Malith Silva':'Absent on Game Night'};
+const OUT_NOTE = 'Malith Silva (FFA #3) is absent, so every seat moves down the leaderboard: Harin Goonathilake (#4) takes the third Grand Final seat, and Aqeela Raban (#5) and Andrew Saliheen (#6) play The Showdown.';
+const isOut = n => !!OUT[n] || String(n).split(' & ').some(x => !!OUT[x]);
+const outBox = () => Object.keys(OUT).length && DUEL() ? `<div class="twist">${ic('alert')}<span><b>Line-up change.</b> ${esc(OUT_NOTE)}</span></div>` : '';
+
 // FFA and Challenger tables score the same way. Only the event's own roster is ranked, so hosts in
 // Challenger lobbies (who are FFA players) get nothing from those games on either table.
 function ffaTable(ev = 'ffa'){
@@ -1217,9 +1232,10 @@ function ffaTable(ev = 'ffa'){
     });
   });
   rows.sort((a,b) => b.pts - a.pts || b.w - a.w || b.k - a.k || a.n.localeCompare(b.n));
-  const adv = Math.min(ev === 'ch' ? (DUEL() ? 2 : 1) : RR.ffaAdv, rows.length);
+  const q = rows.filter(r => !isOut(r.n));
+  const adv = Math.min(ev === 'ch' ? (DUEL() ? 2 : 1) : RR.ffaAdv, q.length);
   const same = (a,b) => a && b && a.pts === b.pts && a.w === b.w && a.k === b.k;
-  return {rows, adv, done:dn, total:IDS[ev].length, complete:dn === IDS[ev].length, tie:dn > 0 && same(rows[adv-1], rows[adv])};
+  return {rows, q, adv, done:dn, total:IDS[ev].length, complete:dn === IDS[ev].length, tie:dn > 0 && same(q[adv-1], q[adv])};
 }
 function t2Table(ev = 't2'){
   const by = {};
@@ -1239,9 +1255,10 @@ function t2Table(ev = 't2'){
     });
   });
   rows.sort((a,b) => b.pts - a.pts || (b.sf - b.sa) - (a.sf - a.sa) || b.sf - a.sf || a.n.localeCompare(b.n));
-  const adv = Math.min(ev === 'c2' ? 1 : RR.t2Adv, rows.length);
+  const q = rows.filter(r => !isOut(r.n));
+  const adv = Math.min(ev === 'c2' ? 1 : RR.t2Adv, q.length);
   const same = (a,b) => a && b && a.pts === b.pts && (a.sf - a.sa) === (b.sf - b.sa) && a.sf === b.sf;
-  return {rows, adv, done:dn, total:IDS[ev].length, complete:dn === IDS[ev].length, tie:dn > 0 && same(rows[adv-1], rows[adv])};
+  return {rows, q, adv, done:dn, total:IDS[ev].length, complete:dn === IDS[ev].length, tie:dn > 0 && same(q[adv-1], q[adv])};
 }
 const table = ev => CACHE[ev] || (CACHE[ev] = lobby(ev) ? ffaTable(ev) : t2Table(ev));
 const rankOf = (ev, n) => table(ev).rows.findIndex(r => r.n === n) + 1;
@@ -1251,26 +1268,32 @@ const rankTxt = (ev, n) => table(ev).done ? `${{ffa:'Leaderboard', ch:'Challenge
 function playIn(){
   const F = table('ffa'), C = table('ch'), a = F.adv;
   const same = (x, y) => !!(x && y && x.pts === y.pts && x.w === y.w && x.k === y.k);
-  const f = F.done ? F.rows.slice(a - 1, a + 1) : [], c = C.done ? C.rows.slice(0, 2) : [];
-  const tie = (F.done > 0 && (same(F.rows[a - 2], F.rows[a - 1]) || same(F.rows[a], F.rows[a + 1]))) || (C.done > 0 && same(C.rows[1], C.rows[2]));
+  const f = F.done ? F.q.slice(a - 1, a + 1) : [], c = C.done ? C.q.slice(0, 2) : [];
+  const tie = (F.done > 0 && (same(F.q[a - 2], F.q[a - 1]) || same(F.q[a], F.q[a + 1]))) || (C.done > 0 && same(C.q[1], C.q[2]));
   const T = {adv:4, done:F.done + C.done, total:F.total + C.total, complete:F.complete && C.complete, tie};
   return {names:f.length === 2 && c.length === 2 ? [...f, ...c].map(r => r.n) : [], T};
 }
 // Who fills each Showdown seat, with whether it is settled: FFA #4 and #5 (in either order), Challenger #1 and #2.
 function sdSeats(){
   const F = finalists('ch'), T = table('ffa'), C = table('ch'), k = stakeFFA(), a = T.adv;
-  const lab = ['FFA leaderboard #' + a, 'FFA leaderboard #' + (a + 1), 'Challenger #1', 'Challenger #2'];
-  if (F.locked) return F.names.map((n, i) => ({n, lab:lab[i] || '', sure:true}));
+  // A seat's label is the player's real place on their table, which moves down when someone above is out.
+  const lab = (i, n) => i < 2 ? `FFA leaderboard #${n ? rankOf('ffa', n) : a + i}` : `Challenger #${n ? rankOf('ch', n) : i - 1}`;
+  if (F.locked) return F.names.map((n, i) => ({n, lab:i < 4 ? lab(i, n) : '', sure:true}));
   const ffaSure = n => (T.complete && !F.T.tie) || !!(k && k.playin.includes(n));
-  return [T.rows[a - 1], T.rows[a], C.rows[0], C.rows[1]].map((r, i) => {
+  return [T.q[a - 1], T.q[a], C.q[0], C.q[1]].map((r, i) => {
     const on = r && (i < 2 ? T.done : C.done) ? r.n : null;
-    return {n:on, lab:lab[i], sure:!!on && (i < 2 ? ffaSure(on) : C.complete && !F.T.tie)};
+    return {n:on, lab:lab(i, on), sure:!!on && (i < 2 ? ffaSure(on) : C.complete && !F.T.tie)};
   });
+}
+// The FFA places that play The Showdown, e.g. "#4 and #5", or "#5 and #6" when someone above is out.
+function sdFFA(){
+  const [x, y] = sdSeats(), r = o => o.n ? rankOf('ffa', o.n) : null, a = r(x) || RR.ffaAdv, b = r(y) || RR.ffaAdv + 1;
+  return `#${Math.min(a, b)} and #${Math.max(a, b)}`;
 }
 function finalists(ev){
   if (ev === 'coc'){ const a = champion('t2'), b = champion('c2'); return {names:a && b ? [...a.split(' & '), ...b.split(' & ')] : [], locked:false, prov:!(a && b)}; }
   // The Challenger 2v2 has no final: the top of the table takes the title once every game is played.
-  if (ev === 'c2'){ const T = table('c2'), ok = T.complete && !T.tie && T.rows.length > 0; return {names:ok ? [T.rows[0].n] : [], locked:false, prov:!ok, T}; }
+  if (ev === 'c2'){ const T = table('c2'), ok = T.complete && !T.tie && T.q.length > 0; return {names:ok ? [T.q[0].n] : [], locked:false, prov:!ok, T}; }
   if (ev === 'ch'){
     const P = playIn();
     if (S.fin && S.fin.ch) return {names:S.fin.ch, locked:true, prov:false, T:P.T};
@@ -1278,12 +1301,12 @@ function finalists(ev){
   }
   const T = table(ev);
   if (S.fin && S.fin[ev]) return {names:S.fin[ev], locked:true, prov:false, T};
-  const top = T.done ? T.rows.slice(0, T.adv).map(r => r.n) : [];
+  const top = T.done ? T.q.slice(0, T.adv).map(r => r.n) : [];
   if (ev !== 'ffa' || !CHON) return {names:top, locked:false, prov:!T.complete || T.tie, T};
   // With a Challenger group the last seat goes to the Challenger #1, or once the Showdown is revealed to its winner,
   // so it stays open until that is known.
   if (!DUEL()){
-    const C = table('ch'), c1 = C.done ? C.rows[0].n : null;
+    const C = table('ch'), c1 = C.done ? C.q[0].n : null;
     return {names:c1 ? [...top.slice(0, -1), c1] : top.slice(0, -1), locked:false, prov:!T.complete || T.tie || !C.complete || C.tie || !c1, T, wait:!c1};
   }
   const w = champion('ch');
@@ -1625,20 +1648,22 @@ function standCard(ev){
   const cut = ev === 'ffa' && CHON ? (DUEL() ? T.adv + 1 : T.adv - 1) : T.adv;
   const rows = T.rows.map((r,i) => {
     const cells = lb ? [r.p, r.w, r.k, r.pts] : [r.p, r.w, r.d, r.l, sgn(r.sf - r.sa), r.pts];
-    const adv = F.locked ? fin.has(r.n) : (T.done && i < cut);
-    return `<tr class="${adv ? 'adv' : ''} ${!F.locked && T.done && i === cut ? 'cut' : ''} ${trackHit(r.n) ? 'tracked' : ''}"><td>${i+1}</td><td><span>${lb ? av(r.n) : avs(r.n)}<span class="tn" title="${esc(r.n)}">${esc(lb ? r.n : tShort(r.n))}</span></span></td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+    const out = isOut(r.n), qi = out ? -1 : T.q.indexOf(r);
+    const adv = F.locked ? fin.has(r.n) : (T.done && !out && qi < cut);
+    return `<tr class="${adv ? 'adv' : ''} ${!F.locked && T.done && qi === cut ? 'cut' : ''} ${out ? 'out' : ''} ${trackHit(r.n) ? 'tracked' : ''}"><td>${i+1}</td><td><span>${lb ? av(r.n) : avs(r.n)}<span class="tn" title="${esc(r.n)}${out ? ` · ${esc(OUT[r.n] || 'Out of the finals')}` : ''}">${esc(lb ? r.n : tShort(r.n))}</span>${out ? '<small class="outtag">Absent</small>' : ''}</span></td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
   }).join('');
   const pts = lb ? `1st ${RR.place[0]} · 2nd ${RR.place[1]} · 3rd ${RR.place[2]} · 4th ${RR.place[3]}${RR.kill ? ` · ${RR.kill} per kill` : ''}` : `Win ${RR.win} · draw ${RR.draw} · loss ${RR.loss}`;
   const ties = lb ? 'Ties split by most 1st places, then most kills.' : 'Ties split by score difference, then score for.';
   const c2w = ev === 'c2' ? champion('c2') : null;
-  const goes = ev === 'ch' ? (DUEL() ? `#1 and #2 meet FFA #${RR.ffaAdv} and #${RR.ffaAdv + 1} in The Showdown for the last Grand Final seat.` : '#1 takes the last Grand Final seat.')
+  const goes = ev === 'ch' ? (DUEL() ? `#1 and #2 meet FFA ${sdFFA()} in The Showdown for the last Grand Final seat.` : '#1 takes the last Grand Final seat.')
     : ev === 'c2' ? (c2w ? `${tShort(c2w)} are the Challenger 2v2 champions.` : T.tie && T.complete ? 'Level at the top: a tiebreaker game decides the title.' : 'The top of the table takes the Challenger 2v2 title.')
-    : ev === 'ffa' && CHON ? `Top ${T.adv - 1} reach the final; ${DUEL() ? `#${T.adv} and #${T.adv + 1} meet the Challenger #1 and #2 in The Showdown for the last seat.` : 'the Challenger #1 takes the last Grand Final seat.'}` : `Top ${T.adv} reach the final.`;
+    : ev === 'ffa' && CHON ? `Top ${T.adv - 1} reach the final; ${DUEL() ? `${sdFFA()} meet the Challenger #1 and #2 in The Showdown for the last seat.` : 'the Challenger #1 takes the last Grand Final seat.'}` : `Top ${T.adv} reach the final.`;
   return `<article class="match card league" style="--cc:${EV[ev].cc}" aria-label="${title}">
     <div class="mh"><span class="mid">${title}</span><span class="when">${T.done}/${T.total} played</span></div>
     <table><thead><tr>${head.map(([h,l]) => `<th scope="col"${l ? ` aria-label="${l}" title="${l}"` : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
     <div class="lnote">${ic('info')}<span>${pts}. ${goes}</span></div>
     <div class="lnote">${ic('sort')}<span>${ties}</span></div>
+    ${(ev === 'ffa' || ev === 'ch') && T.rows.some(r => isOut(r.n)) ? outBox() : ''}
   </article>`;
 }
 
@@ -1856,8 +1881,9 @@ function duelCard(x){
       <div class="ds-top"><span class="ds-stamp">${ic('unlock')}Declassified</span><span class="ds-no">Event ${x.no}</span></div>
       <h2 class="display ds-name">The Showdown</h2>
       <p class="ds-tease">“${esc(x.tease)}”</p>
-      <p class="ds-brief">One last ticket to the FFA Grand Final, and four players after it: FFA leaderboard #${RR.ffaAdv} and #${RR.ffaAdv + 1}, and the Challenger #1 and #2. Two 10-minute free-for-all games, played like the league lobbies, on ${GN.duelL} in the Paradise Room, before the Grand Final. Place points add up (${RR.place.join(' / ')}); level on points goes to most wins, then kills, then the better finish in game 2. The top scorer takes the last Grand Final seat.</p>
+      <p class="ds-brief">One last ticket to the FFA Grand Final, and four players after it: FFA leaderboard ${sdFFA()}, and the Challenger #1 and #2. Two 10-minute free-for-all games, played like the league lobbies, on ${GN.duelL} in the Paradise Room, before the Grand Final. Place points add up (${RR.place.join(' / ')}); level on points goes to most wins, then kills, then the better finish in game 2. The top scorer takes the last Grand Final seat.</p>
       <div class="ds-four">${sdSeats().map(side).join('')}</div>
+      ${outBox()}
       <div class="meta"><span>${ic('users')}4-way free-for-all</span><span>${ic('crosshair')}Two 10-minute games</span><span>${ic('cal')}${GN.duel}</span><span>${ic('pin')}Paradise Room</span><span>${ic('trophy')}Last Grand Final seat</span></div>
       <div class="ds-foot"><span>${ic('info')}Revealed to everyone</span><span class="ds-btns">${rulesBtn('cod-showdown', 'Showdown rules')}${EDIT ? `<button class="btn" data-act="hide" data-key="${x.key}">${ic('lock')}Hide again</button>` : ''}</span></div>
     </article>
@@ -2046,7 +2072,7 @@ function viewFinals(){
   const sdTile = () => {
     const z = sdTable(), ch = champion('ch');
     const body = z.played ? rows(scored(z)) : rows(sdSeats().map(o => ({n:o.n, lab:o.n || 'To be decided', tag:o.lab.replace('FFA leaderboard', 'FFA').replace('Challenger', 'CH')})));
-    return tile('sd', '#/classified', EV.ch.cc, 'zap', 'The Showdown', `FFA #${RR.ffaAdv} and #${RR.ffaAdv + 1} vs the Challenger #1 and #2. Two free-for-all games, place points add up: the top scorer takes the last Grand Final seat.`, body,
+    return tile('sd', '#/classified', EV.ch.cc, 'zap', 'The Showdown', `FFA ${sdFFA()} vs the Challenger #1 and #2. Two free-for-all games, place points add up: the top scorer takes the last Grand Final seat.`, body,
       `<span>${ic('cal')}${GN.duel}</span><span>${ic('pin')}Paradise Room</span><span>${ic('unlock')}Classified · Event ${cl1.no}</span>`,
       ch ? crown('Through: ', ch) : stat('clock', z.played ? `After game ${z.played} of ${SDG.length}` : `${SDG.length} games · not started`));
   };
@@ -2105,6 +2131,7 @@ function viewFinals(){
       <span class="eyebrow" style="margin-top:4px">On the day</span><ul class="upl">${ol}</ul>
     </div>
   </section>
+  ${outBox()}
   <section><h2 class="sec-h display"><span class="ico" style="--cc:var(--gold)">${ic('trophy')}</span>The finals <small>${GN.final}</small></h2><div class="ggrid fgrid">${tiles.join('')}</div></section>
   <section><h2 class="sec-h display"><span class="ico" style="--cc:${EV.mh.cc}">${ic('flame')}</span>After the finals <small>Open to everyone</small></h2><div class="ggrid fgrid">${mhTile}</div></section>
   <section><h2 class="sec-h display"><span class="ico">${ic('crown')}</span>Champions <small>${W.filter(w => champion(w[0])).length} of ${W.length} crowned</small></h2><div class="wall" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${wall}</div></section>`;
@@ -2271,9 +2298,9 @@ function gfBanner(F, open){
 function ffaSeated(){
   const T = table('ffa'), seats = CHON ? T.adv - 1 : T.adv, F = finalists('ffa');
   if (F.locked) return F.names.slice(0, seats);
-  if (T.complete) return T.tie && !CHON ? null : T.rows.slice(0, seats).map(r => r.n);
+  if (T.complete) return T.tie && !CHON ? null : T.q.slice(0, seats).map(r => r.n);
   const k = stakeFFA();
-  return k && k.locked.length >= seats ? T.rows.slice(0, seats).map(r => r.n) : null;
+  return k && k.locked.length >= seats ? T.q.slice(0, seats).map(r => r.n) : null;
 }
 // Once the FFA's top seats are settled, the Grand Final takes over the FFA header: the qualifiers on the
 // FFA artwork, and the last seat for the Challenger #1 (or, once revealed, the Showdown winner). Organisers
@@ -2282,7 +2309,7 @@ function ffaBanner(N, open){
   const T = table('ffa'), ch = champion('ffa'), Z = ffaFinal(), lead = Z.played && !ch ? Z.rows[0].n : null;
   const res = n => { const o = Z.played && Z.rows.find(x => x.n === n); return o ? `<span class="ffb-pl">${o.pl.map((v, g) => v === null ? '' : `<i class="${v === 1 ? 'gold' : ''}">G${g + 1} ${v ? ORD[v] : 'DNS'}</i>`).join('')}</span><b class="ffb-tot">${plural(o.pts, 'pt')}</b>` : ''; };
   const seat = (n, i, rec) => {
-    const o = T.rows.find(x => x.n === n), sub = rec || (o ? `#${i + 1} · ${plural(o.pts, 'pt')} · ${plural(o.w, 'win')}` : `Seed ${i + 1}`);
+    const o = T.rows.find(x => x.n === n), sub = rec || (o ? `#${rankOf('ffa', n)} · ${plural(o.pts, 'pt')} · ${plural(o.w, 'win')}` : `Seed ${i + 1}`);
     const x = res(n);
     return `<div class="ffb-seat ${x ? 'scored' : ''} ${ch === n ? 'win' : ch ? 'lose' : lead === n ? 'lead' : ''}" title="${esc(n)}">${av(n)}<b class="ffb-name">${esc(n)}</b><span class="ffb-rec">${esc(sub)}</span>${x}</div>`;
   };
@@ -2294,7 +2321,7 @@ function ffaBanner(N, open){
   else if (CHON){
     const C = table('ch'), c1 = C.complete && !C.tie ? C.rows[0].n : null;
     if (DUEL()){
-      const w = champion('ch'), tag = ['FFA #' + T.adv, 'FFA #' + (T.adv + 1), 'CH #1', 'CH #2'];
+      const w = champion('ch'), tag = sdSeats().map(o => o.lab.replace('FFA leaderboard', 'FFA').replace('Challenger', 'CH'));
       last = w ? seat(w, T.adv - 1, 'Won The Showdown') : ghostSeat('duel', 'Showdown winner', sdSeats().map((x, i) => x.sure ? first(x.n) : tag[i]).join(' · '));
     } else {
       last = c1 ? seat(c1, T.adv - 1, 'Challenger #1')
@@ -2310,7 +2337,8 @@ function ffaBanner(N, open){
       ${ch ? `<div class="gfb-champ">${ic('crown')}<span><small>FFA champion</small><b>${esc(ch)}</b></span></div>` : ''}
     </div>
     <div><div class="ffb-row">${N.map((n, i) => seat(n, i)).join('')}${last}</div>
-      <div class="gfb-foot"><span>${ic('trophy')}Best of 3 · three 10-minute games · place points add up (${RR.place.join(' / ')})</span><span>${ic('info')}Level on points: most final wins, then kills</span></div></div>
+      <div class="gfb-foot"><span>${ic('trophy')}Best of 3 · three 10-minute games · place points add up (${RR.place.join(' / ')})</span><span>${ic('info')}Level on points: most final wins, then kills</span></div>
+      ${outBox()}</div>
   </section>
   <button type="button" class="lgdone glass ${open ? 'open' : ''}" data-act="lg" data-ev="ffa" aria-expanded="${open}" aria-controls="lgbody">${ic('check')}<b>${T.complete ? 'League stage complete' : `Top ${N.length} settled`}</b><span>${T.done}/${T.total} played · ${left ? `${plural(left, 'lobby', 'lobbies')} left, but ${left === 1 ? 'it' : 'they'} can’t change the top ${N.length}` : `the top ${N.length} are in the Grand Final`}</span><span class="lg-tog">${open ? 'Hide league' : 'Show league'}${ic('chev')}</span></button>
   ${EDIT ? finalCard('ffa') : ''}`;
