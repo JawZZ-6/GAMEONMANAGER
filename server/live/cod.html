@@ -553,6 +553,68 @@ button.pick:active{transform:scale(.98)}
 .twist{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 14px;border-radius:16px;font-size:13.5px;line-height:1.5;color:var(--fg);background:color-mix(in srgb,var(--warn) 13%,var(--glass,rgba(0,0,0,.35)));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent)}
 .twist svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--warn)}
 .twist b{color:var(--warn)}
+/* Closing credits: a cinema screen, dark in both themes on purpose, with the roll moved by script (see CR). */
+.credits{--cr-fg:#F2F3FB;--cr-mu:#9EA3BD;--cr-gold:#FCD34D}
+.cr-stage{position:relative;height:min(76vh,760px);min-height:440px;overflow:hidden;border-radius:var(--r);cursor:pointer;color:var(--cr-fg);
+  background:radial-gradient(120% 70% at 50% 115%,#2A1748 0%,#100B1E 45%,#05050A 80%);border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow);
+  -webkit-mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(transparent,#000 13%,#000 87%,transparent)}
+.cr-stage:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.cr-roll{position:relative;padding:0 20px;will-change:transform}
+.cr-block{max-width:640px;margin:0 auto;padding:44px 0;text-align:center}
+.cr-h{margin:0 0 18px;font:700 12.5px/1.4 "DM Sans",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--cr-gold)}
+.cr-k{display:block;font-size:12.5px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--cr-mu)}
+.cr-pre{display:block;margin:10px 0 4px;font-style:italic;color:var(--cr-mu)}
+.cr-title{margin:0 0 14px;font-size:clamp(46px,9vw,92px);line-height:1;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#FFFFFF,#C9B8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cr-open{padding:30px 0}
+.cr-star,.cr-list{margin:0;display:flex;flex-direction:column;gap:12px}
+.cr-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:baseline}
+.cr-row dt{text-align:right;color:var(--cr-mu);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.cr-row dd{margin:0;text-align:left;font-size:17px;font-weight:600;line-height:1.3}
+.cr-row dd i{font-style:normal;color:var(--cr-mu)}
+.cr-row dd small{display:block;margin-top:2px;color:var(--cr-mu);font-size:12.5px;font-weight:500}
+.cr-list .cr-row{gap:22px}
+.cr-list .cr-row dt{font-variant-numeric:tabular-nums}
+.cr-star .cr-row dd{font-family:"Space Grotesk","DM Sans",sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.cr-and{margin:26px 0 14px;font-style:italic;color:var(--cr-mu)}
+.cr-top .cr-row{grid-template-columns:1fr}
+.cr-top .cr-row dt,.cr-top .cr-row dd{text-align:center}
+.cr-top .cr-row dt{color:var(--cr-gold)}
+.cr-top .cr-row dd{font-size:clamp(28px,5vw,40px);margin-top:6px;color:#fff;text-shadow:0 0 34px rgba(252,211,77,.35)}
+.cr-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.cr-vs b{font-size:16px;line-height:1.3}
+.cr-vs b:first-child{text-align:right}
+.cr-vs b:last-child{text-align:left}
+.cr-vs b i{font-style:normal;color:var(--cr-mu)}
+.cr-vs span{font-size:30px;color:var(--cr-gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-note{margin:14px auto 0;max-width:460px;color:var(--cr-mu);font-size:15px;line-height:1.6}
+.cr-fine{font-size:13px;font-style:italic}
+.cr-gg{margin:0 0 6px;font-size:clamp(72px,14vw,140px);line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cr-end{padding:70px 0 120px}
+.cr-post{padding-bottom:40px}
+.cr-post .cr-h{color:var(--cr-mu)}
+.cr-scene{margin:0 auto;max-width:480px;font-size:17px;line-height:1.65}
+.cr-thanks{padding:90px 0 60px}
+.cr-quote{margin:0 auto;max-width:520px;position:relative}
+.cr-quote::before{content:"\201C";display:block;font:700 96px/.6 "Space Grotesk","DM Sans",sans-serif;color:var(--cr-gold);opacity:.85;margin-bottom:18px}
+.cr-quote blockquote{margin:0}
+.cr-quote p{margin:0;font-family:"Space Grotesk","DM Sans",sans-serif;font-size:clamp(20px,3.4vw,26px);font-weight:600;line-height:1.45;letter-spacing:-.01em;color:#fff}
+.cr-quote figcaption{margin-top:20px;font-size:12.5px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--cr-gold)}
+.cr-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.cr-ctl .btn{min-height:44px}
+.cr-ctl .btn:disabled{opacity:.45;cursor:default}
+.cr-hint{color:var(--muted);font-size:13px;margin-left:auto}
+.cr-links{display:flex;flex-wrap:wrap;gap:10px}
+.cr-links .btn{min-height:44px}
+/* Reduced motion: no roll, just the credits as a page. */
+.credits.static .cr-stage{height:auto;min-height:0;cursor:auto;-webkit-mask-image:none;mask-image:none}
+@media (max-width:560px){
+  .cr-row{grid-template-columns:1fr;gap:2px}
+  .cr-list .cr-row{gap:2px}
+  .cr-row dt,.cr-row dd{text-align:center}
+  .cr-vs{grid-template-columns:1fr;gap:6px}
+  .cr-vs b:first-child,.cr-vs b:last-child{text-align:center}
+  .cr-hint{margin-left:0;width:100%}
+}
 .league .twist{margin:6px 12px 12px;font-size:12.5px}
 /* Classified: secret events as dossiers */
 .clgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
@@ -1020,6 +1082,9 @@ Object.assign(IC, {
   shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   frown:'<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M9 9h.01M15 9h.01"/>',
   chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  skip:'<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
   pulse:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'
 });
 const ic = (n, cls='i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
@@ -2048,6 +2113,126 @@ function finalsClock(now){
   const all = champion('ffa') && champion('t2') && (!revealed('e2') || champion('coc'));
   return {eb:'Right now', big:all ? 'Every title decided · Mayhem is on' : 'Game Night is on', t:null};
 }
+// Every title on Finals Day; a secret event joins once it is revealed.
+const titles = () => [['ffa', EV.ffa.name, EV.ffa.cc, '#/ffa'], ['t2', EV.t2.name, EV.t2.cc, '#/2v2'], IDS.c2.length && ['c2', EV.c2.name, EV.c2.cc, '#/challenger/2v2'], DUEL() && ['ch', 'The Showdown', EV.ch.cc, '#/classified'], revealed('e2') && ['coc', 'Champion of Champions', 'var(--gold)', '#/classified']].filter(Boolean);
+const champWall = W => W.map(([ev, name, cc, href]) => { const c = champion(ev), n = c && (ev === 't2' || ev === 'c2') ? tShort(c) : c;
+  return `<a class="wtile card ${c ? 'won' : 'tbd'}" href="${href}" style="--cc:${cc}"><span>${name}</span><b>${c ? esc(n) : `To be decided on ${GN.final}`}</b>${c ? ic('crown') : ''}</a>`; }).join('');
+// The event is over once the leagues are done and every title has a champion: the overview becomes the closing credits.
+const CLOSED = () => FINALS() && titles().every(([ev]) => !!champion(ev));
+
+/* ---------------- Closing credits ---------------- */
+// The scene after the credits, shown only while its star is still the Champion of Champions.
+const SCENE = {who:'Andrew Saliheen', text:'Andrew Saliheen finished the league one point behind three players, and looked out. A late absence squeezed him into The Showdown, where he missed the Grand Final by a single point. That night he came back and won Champion of Champions.'};
+// The roll's position lives here, not in the DOM, so a re-render (live updates, the minute refresh) never restarts it.
+const CR = {d:0, paused:false, done:false, raf:0, last:0};
+const CR_SPEED = 46, CR_HOLD = 2.6; // px a second; seconds the title card holds before the roll starts
+function crRestart(){ CR.d = -CR_SPEED * CR_HOLD; CR.done = false; CR.paused = false; }
+crRestart();
+function crPlace(){
+  const st = $('crStage'), roll = $('crRoll'); if (!st || !roll || !roll.firstElementChild) return false;
+  const H = st.clientHeight, mid = el => el.offsetTop + el.offsetHeight / 2;
+  const start = H / 2 - mid(roll.firstElementChild), end = Math.min(start, H / 2 - mid(roll.lastElementChild));
+  const y = Math.max(end, Math.min(start, start - CR.d));
+  if (y === end && CR.d > 0 && !CR.done){ CR.done = true; crSync(); }
+  roll.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+  return true;
+}
+function crFrame(t){
+  CR.raf = 0;
+  const dt = CR.last ? Math.min(100, t - CR.last) : 0; CR.last = t; // a hidden tab pauses the roll instead of jumping it
+  if (!CR.paused && !CR.done) CR.d += dt * CR_SPEED / 1000;
+  if (crPlace() && !CR.paused && !CR.done) CR.raf = requestAnimationFrame(crFrame);
+}
+function crSync(){
+  const b = $('crPlay'); if (!b) return;
+  b.disabled = CR.done; b.setAttribute('aria-pressed', String(CR.paused));
+  b.innerHTML = `${ic(CR.paused ? 'play' : 'pause')}${CR.paused ? 'Play' : 'Pause'}`;
+  const st = $('crStage'); if (st) st.classList.toggle('ended', CR.done);
+}
+function crMount(){
+  if (!$('crRoll') || $('crStage').closest('.static')) return;
+  crPlace(); crSync();
+  if (!CR.raf && !CR.paused && !CR.done){ CR.last = 0; CR.raf = requestAnimationFrame(crFrame); }
+}
+function crAct(act){
+  if (act === 'cr-play'){ if (CR.done) return; CR.paused = !CR.paused; }
+  else if (act === 'cr-replay') crRestart();
+  else if (act === 'cr-skip'){ CR.d = 1e7; CR.paused = false; }
+  crSync(); crMount();
+}
+function creditsData(){
+  // Every free-for-all style result, league and finals alike (Mayhem is just for fun and stays out of it).
+  const kills = {}; let total = 0, best = null, games = 0;
+  Object.keys(MI).filter(id => !/^MH-/.test(id) && done(id)).forEach(id => {
+    games++;
+    const r = S.r[id]; if (!r || !r.pl) return;
+    Object.keys(r.pl).forEach(n => { if (!(r.pl[n] > 0)) return; const k = +((r.k || {})[n]) || 0;
+      total += k; kills[n] = (kills[n] || 0) + k; if (k && (!best || k > best.k)) best = {n, k}; });
+  });
+  const people = new Set();
+  ['ffa', 't2', 'ch', 'c2'].forEach(ev => { if (ev === 'ch' && !CHON || ev === 'c2' && !IDS.c2.length) return; table(ev).rows.forEach(o => o.n.split(' & ').forEach(n => people.add(n))); });
+  const top = Object.entries(kills).sort((a, b) => b[1] - a[1])[0];
+  return {total, best, games, players:people.size, top:top && top[1] ? {n:top[0], k:top[1]} : null};
+}
+function viewCredits(){
+  const mon = d => d.toLocaleString('en-GB', {month:'short'});
+  const d1 = TIMED.length ? TIMED[0].w.start : GN.nightAt, d2 = GN.nightAt;
+  const dates = `${d1.getDate()}${mon(d1) === mon(d2) ? '' : ` ${mon(d1)}`} – ${d2.getDate()} ${mon(d2)} ${d2.getFullYear()}`;
+  const sd = DUEL(), e2 = revealed('e2'), CC = champion('coc');
+  const full = n => esc(n).replace(' &amp; ', '<i> & </i>');
+  const role = (r, n, small) => `<div class="cr-row"><dt>${r}</dt><dd>${full(n)}${small ? `<small>${small}</small>` : ''}</dd></div>`;
+  const block = (h, body, cls = '') => `<div class="cr-block ${cls}">${h ? `<h2 class="cr-h">${h}</h2>` : ''}${body}</div>`;
+  const pts = o => `${plural(o.pts, 'pt')}`;
+  const dns = o => o.pl.every(v => v === 0);
+  const games = z => `<dl class="cr-list">${z.rows.map((o, i) => role(dns(o) ? 'DNS' : ORD[i + 1], o.n, dns(o) ? '' : `${pts(o)} · ${plural(o.k, 'kill')}`)).join('')}</dl>`;
+  const league = ev => `<dl class="cr-list">${table(ev).rows.map((o, i) => role(String(i + 1), o.n, pts(o))).join('')}</dl>`;
+  // Starring: every champion, with the Champion of Champions saved for last.
+  const star = [['ffa', 'FFA Champion'], ['t2', '2v2 Champions'], IDS.c2.length && ['c2', 'Challenger 2v2 Champions'], sd && ['ch', 'Winner of The Showdown']].filter(Boolean);
+  const starring = `<dl class="cr-star">${star.map(([ev, r]) => role(r, champion(ev))).join('')}</dl>${e2 && CC ? `<p class="cr-and">and</p><dl class="cr-star cr-top">${role('Champion of Champions', CC)}</dl>` : ''}`;
+  const T2 = finalists('t2').names, x = t2Res(EV.t2.fid), q = halves(EV.t2.fid);
+  const t2Final = x ? `<div class="cr-vs"><b>${full(T2[0])}</b><span class="display">${x.ff ? (x.w ? 'FF – W' : 'W – FF') : `${x.a} – ${x.b}`}</span><b>${full(T2[1])}</b></div>${q.full ? `<p class="cr-note">Halves ${q.h[0][0]}–${q.h[0][1]} and ${q.h[1][0]}–${q.h[1][1]}${x.dec ? ' · won on the sudden-death decider' : ''}</p>` : ''}` : '';
+  const N = creditsData(), mz = mhStats();
+  const numbers = `<dl class="cr-list">${[
+    [N.players, 'Players'], [N.games, 'Matches played'], [N.total.toLocaleString('en-GB'), 'Kills'],
+  ].map(([v, r]) => role(r, String(v))).join('')}${N.top ? role('Most kills overall', N.top.n, plural(N.top.k, 'kill')) : ''}${N.best ? role('Most kills in one game', N.best.n, plural(N.best.k, 'kill')) : ''}${mz.played ? role('Mayhem lobbies', String(mz.played), `${plural(mz.kills, 'kill')}${mz.top.length ? ` · top fragger ${mz.top.map(o => first(o.n)).join(' & ')}` : ''}`) : ''}</dl>`;
+  const roll = [
+    block('', `<span class="cr-k">Game on for Charity</span><span class="cr-pre">presents</span><h1 class="display cr-title">Call of Duty</h1><span class="cr-k">${esc(dates)}</span>`, 'cr-open'),
+    block('Starring', starring),
+    block('The FFA Grand Final', games(ffaFinal())),
+    x && block('The 2v2 Grand Final', t2Final),
+    sd && block('The Showdown', games(sdTable())),
+    e2 && block('Champion of Champions', games(cocTable())),
+    block('The Free-for-All League', league('ffa')),
+    block('The 2v2 League', league('t2')),
+    CHON && block('The Challenger', league('ch')),
+    IDS.c2.length && block('The Challenger 2v2', league('c2')),
+    block('By the numbers', numbers),
+    block('', `<dl class="cr-list">${role('Organised by', 'The GameON team')}${role('Played in', 'The Paradise Room')}${role('Played for', 'Charity')}</dl>`),
+    block('', `<p class="cr-note">Thank you to every player, every spectator and everyone who cheered from the Paradise Room.</p><p class="cr-note cr-fine">No players were harmed in the making of this event. Their K/D ratios were.</p>`),
+    block('', `<p class="display cr-gg">GG</p><span class="cr-k">Thanks for playing</span>`, 'cr-end'),
+    CC && CC === SCENE.who && block('Post-credits scene', `<p class="cr-scene">${esc(SCENE.text)}</p>`, 'cr-post'),
+    // The very last words, where the roll comes to rest: a thank-you to everyone who played.
+    block('', `<figure class="cr-quote"><blockquote><p>Every lobby, every frag, every rematch and every cheer from the Paradise Room came from you. ${N.players ? `${N.players} players` : 'Every player'} turned up, played their hearts out and made this COD happen. It was never ours. It was yours.</p></blockquote><figcaption>Thank you for playing · The GameON team</figcaption></figure>`, 'cr-thanks'),
+  ].filter(Boolean).join('');
+  const still = reduced();
+  const links = [['#/ffa', 'FFA', EV.ffa.icon], ['#/2v2', '2v2', EV.t2.icon], CHON && ['#/challenger', 'Challenger', 'zap'], CHON && ['#/classified', 'Classified', 'lock'], CHON && ['#/mayhem', 'Mayhem', 'flame'], ['#/schedule', 'Schedule', 'cal'], ['#/players', 'Players', 'user']].filter(Boolean);
+  const W = titles();
+  return `<section class="credits${still ? ' static' : ''}" aria-label="Closing credits">
+    <div class="cr-stage" id="crStage" ${still ? '' : 'data-act="cr-play" tabindex="0" aria-describedby="crHint"'}>
+      <div class="cr-roll" id="crRoll">${roll}</div>
+    </div>
+    ${still ? '' : `<div class="cr-ctl">
+      <button class="btn" id="crPlay" data-act="cr-play" aria-pressed="false">${ic('pause')}Pause</button>
+      <button class="btn" data-act="cr-replay">${ic('reset')}Replay</button>
+      <button class="btn" data-act="cr-skip">${ic('skip')}Skip to the end</button>
+      <span class="cr-hint" id="crHint">Tap the screen or press Space to pause.</span>
+    </div>`}
+  </section>
+  <section><h2 class="sec-h display"><span class="ico">${ic('crown')}</span>Champions <small>Every title decided</small></h2><div class="wall" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${champWall(W)}</div></section>
+  <section><h2 class="sec-h display"><span class="ico" style="--cc:var(--primary)">${ic('chart')}</span>Every score stays up <small>The event is over, and the results are here to keep</small></h2>
+    <div class="cr-links">${links.map(([href, n, i]) => `<a class="btn" href="${href}">${ic(i)}${n}</a>`).join('')}</div></section>`;
+}
+
 function viewFinals(){
   const clk = finalsClock(NOW()), sd = DUEL(), e2 = revealed('e2');
   const cd = clk.t ? `<div class="cd" id="cd" data-t="${clk.t}" role="timer" aria-label="Time until ${esc(clk.big)}"><div><b data-u="d">0</b><span>Days</span></div><div><b data-u="h">00</b><span>Hrs</span></div><div><b data-u="m">00</b><span>Min</span></div><div><b data-u="s">00</b><span>Sec</span></div></div>` : '';
@@ -2113,10 +2298,7 @@ function viewFinals(){
   const order = [sd && ['The Showdown', 'Paradise Room', EV.ch.cc, '#/classified'], ['FFA Grand Final', 'Game Night', EV.ffa.cc, '#/ffa'], ['2v2 Grand Final', 'Game Night', EV.t2.cc, '#/2v2'], e2 && ['Champion of Champions', 'Game Night', 'var(--gold)', '#/classified']].filter(Boolean);
   order.push(['Mayhem', 'open to everyone', EV.mh.cc, '#/mayhem']);
   const ol = order.map(([n, w, cc, href], i) => `<li><a href="${href}"><time>${String(i + 1).padStart(2, '0')}</time><span class="dot" style="--cc:${cc}"></span><span>${n} · ${w}</span></a></li>`).join('');
-  // The champions wall; a secret event joins it once revealed.
-  const W = [['ffa', EV.ffa.name, EV.ffa.cc, '#/ffa'], ['t2', EV.t2.name, EV.t2.cc, '#/2v2'], ['c2', EV.c2.name, EV.c2.cc, '#/challenger/2v2'], sd && ['ch', 'The Showdown', EV.ch.cc, '#/classified'], e2 && ['coc', 'Champion of Champions', 'var(--gold)', '#/classified']].filter(Boolean);
-  const wall = W.map(([ev, name, cc, href]) => { const c = champion(ev), n = c && (ev === 't2' || ev === 'c2') ? tShort(c) : c;
-    return `<a class="wtile card ${c ? 'won' : 'tbd'}" href="${href}" style="--cc:${cc}"><span>${name}</span><b>${c ? esc(n) : `To be decided on ${GN.final}`}</b>${c ? ic('crown') : ''}</a>`; }).join('');
+  const W = titles(), wall = champWall(W);
   return `<section class="hero">
     <div class="glass hero-main">
       <span class="eyebrow">${ic('trophy')}Game on for Charity · COD Finals Day</span>
@@ -2137,6 +2319,7 @@ function viewFinals(){
   <section><h2 class="sec-h display"><span class="ico">${ic('crown')}</span>Champions <small>${W.filter(w => champion(w[0])).length} of ${W.length} crowned</small></h2><div class="wall" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${wall}</div></section>`;
 }
 function viewOverview(){
+  if (CLOSED()) return viewCredits();
   if (FINALS()) return viewFinals();
   const now = NOW(), f0 = TIMED[0], firstT = f0.w.start, lastEnd = TIMED[TIMED.length-1].w.end;
   let eb = 'Right now', big, list = [], lh = 'In the Paradise Room', cd = '';
@@ -2523,7 +2706,7 @@ function render(keepScroll){
     app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
   }
   lastRouteKey = rk;
-  tick(); syncSpot();
+  tick(); syncSpot(); crMount();
   if (m && !keepScroll) requestAnimationFrame(() => {
     const el = $('card-' + m);
     if (el) setTimeout(() => { el.scrollIntoView({behavior:reduced() ? 'auto' : 'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 60);
@@ -2668,6 +2851,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const act = t.dataset.act, id = t.dataset.id, n = t.dataset.n;
   if (!EDIT && WRITES.has(act)) return;
+  if (act.startsWith('cr-')){ crAct(act); return; }
   if (id && scoresLocked(id) && ['pl', 'clear', 'ff', 'dec'].includes(act)) return;
   if (act === 'pl'){
     snap(id);
@@ -2846,7 +3030,9 @@ const applyAnim = () => document.documentElement.classList.toggle('still', !PREF
 try { const t = localStorage.getItem('cod26-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch(e) {}
 paintTheme(); applyAnim();
 
-let rz; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { toggleMenu(false); placePop(); }); });
+let rz; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { toggleMenu(false); placePop(); crPlace(); }); });
+// Space or Enter on the credits screen pauses and plays the roll.
+document.addEventListener('keydown', e => { if (e.target.id === 'crStage' && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); crAct('cr-play'); } });
 window.addEventListener('hashchange', () => { closeModal(false); toggleMenu(false); closePop(); render(false); });
 document.documentElement.classList.toggle('ro', !EDIT);
 setNet('live'); render(false); listen();
